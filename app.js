@@ -1,11 +1,12 @@
 /* ATR 72-600 STATION — ATR 72-600 ground course, based on Q400 STATION.
-   Study notes are original training summaries. Always refer to the current approved AFM/FCOM/QRH. */
+   Everything here is an original training summary written for this course: no manual pages,
+   no copied checklists. Always use the current approved AFM, FCOM, QRH and company manuals. */
 (function(){
 "use strict";
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 const strip=s=>String(s).replace(/<[^>]+>/g,"");
-const CH=[];const PLUS={};
+const CH=[];const PLUS={};let FAIL=[],MEM=[];
 const PASS=0.75;
 const GROUPS=[
  ["Aircraft",[1,2,19]],
@@ -19,14 +20,15 @@ const done=n=>!!(P[n]&&P[n].best>=PASS);
 
 window.AT={
  ch(c){CH.push(c)},
+ fail(a){FAIL=a.map((f,i)=>Object.assign({i},f))},
+ mem(a){MEM=a.map((m,i)=>Object.assign({i},m))},
  plus(n,o){(PLUS[n]=PLUS[n]||[]).push(o)},
  start(){
   CH.sort((a,b)=>a.n-b.n);
   CH.forEach(c=>(PLUS[c.n]||[]).forEach(o=>{if(o.sections)c.sections=c.sections.concat(o.sections);if(o.keys)c.keys=c.keys.concat(o.keys);if(o.quiz)c.quiz=c.quiz.concat(o.quiz)}));
   buildNav();progress();
   window.addEventListener("hashchange",route);
-  window.addEventListener("packchange",()=>{buildNav();const h=location.hash.slice(1);if(/^(qrh|mem|cp|ch-|lib|unlock|home|search-)/.test(h)||!h)route()});
-  (window.ATS?ATS.ready():Promise.resolve()).finally(route);
+  cleanup();route();
   $("#menuBtn").onclick=()=>toggleNav(true);$("#scrim").onclick=()=>toggleNav(false);
   offline();
  }
@@ -37,20 +39,10 @@ function toggleNav(o){$("#nav").classList.toggle("open",o);$("#scrim").classList
 function buildNav(){
  let h=`<input class="search" id="q" type="search" placeholder="Search all chapters…" aria-label="Search">`;
  h+=`<a class="navItem" href="#home" data-r="home"><span class="navNum">⌂</span><span>Home</span></a>`;
- const un=window.ATS&&ATS.has();
- h+=`<div class="navSec">Train ${un?"":"🔒"}</div>
- <a class="navItem" href="#qrh" data-r="qrh"><span class="navNum">⚡</span><span>Emergency · Abnormal<small>Every QRH checklist, tickable</small></span></a>
- <a class="navItem" href="#mem" data-r="mem"><span class="navNum">🧠</span><span>Memory items<small>Recall and order drills</small></span></a>
- <a class="navItem" href="#qrh-normal" data-r="qrh-normal"><span class="navNum">✅</span><span>Normal checklists<small>Cockpit preparation to leaving</small></span></a>
- <a class="navItem" href="#qrh-tests" data-r="qrh-tests"><span class="navNum">🔧</span><span>System tests<small>Daily and each-flight checks</small></span></a>
- <a class="navItem" href="#qrh-ref" data-r="qrh-ref"><span class="navNum">📈</span><span>Limits · Performance · OEB<small>QRH pages as images</small></span></a>
- <a class="navItem" href="#cp" data-r="cp"><span class="navNum">🎛</span><span>Cockpit panels<small>Overhead to pedestal, zoomable</small></span></a>
- <div class="navSec">Manuals ${un?"":"🔒"}</div>
- <a class="navItem" href="#lib-afm" data-r="lib-afm"><span class="navNum">📘</span><span>AFM<small>Airplane Flight Manual</small></span></a>
- <a class="navItem" href="#lib-qrh" data-r="lib-qrh"><span class="navNum">📕</span><span>QRH full text<small>Search every page</small></span></a>
- <a class="navItem" href="#lib-sop" data-r="lib-sop"><span class="navNum">📗</span><span>SOP<small>Edition 03, October 2025</small></span></a>
- <a class="navItem" href="#lib-ccom" data-r="lib-ccom"><span class="navNum">📙</span><span>CCOM<small>Cabin Crew Operating Manual</small></span></a>
- ${un?"":`<a class="navItem" href="#unlock" data-r="unlock"><span class="navNum">🔑</span><span>Unlock manuals<small>Crew password, once</small></span></a>`}`;
+ h+=`<div class="navSec">Train</div>
+ <a class="navItem" href="#fail" data-r="fail"><span class="navNum">⚡</span><span>Failures<small>${FAIL.length} cases in plain words</small></span></a>
+ <a class="navItem" href="#mem" data-r="mem"><span class="navNum">🧠</span><span>Memory drills<small>Recall, then put in order</small></span></a>
+ <a class="navItem" href="#rev" data-r="rev"><span class="navNum">★</span><span>Revision sheet<small>Every key point on one page</small></span></a>`;
  GROUPS.forEach(([g,ns])=>{h+=`<div class="navSec">${g}</div>`;ns.forEach(n=>{const c=byN(n);if(!c)return;
   h+=`<a class="navItem${done(n)?" done":""}" href="#ch-${n}" data-r="ch-${n}"><span class="navNum">${String(n).padStart(2,"0")}</span><span>${esc(c.t)}<small>${esc(c.ata)}</small></span></a>`})});
   h+=`<div class="navSec">Test</div><a class="navItem" href="#exam" data-r="exam"><span class="navNum">✎</span><span>Final exam<small>40 random questions</small></span></a>`;
@@ -58,7 +50,6 @@ function buildNav(){
  h+=`<a class="navItem" href="#about" data-r="about"><span class="navNum">i</span><span>About & disclaimer</span></a>`;
  $("#nav").innerHTML=h;
  const q=$("#q");q.addEventListener("keydown",e=>{if(e.key==="Enter"){location.hash="search-"+encodeURIComponent(q.value.trim())}});
- q.placeholder=(window.ATS&&ATS.has())?"Search course + manuals…":"Search all chapters…";
 }
 function markNav(r){document.querySelectorAll(".navItem").forEach(a=>{a.classList.toggle("active",a.dataset.r===r);const m=/^ch-(\d+)$/.exec(a.dataset.r||"");if(m)a.classList.toggle("done",done(+m[1]))})}
 function progress(){const d=CH.filter(c=>done(c.n)).length;$("#progBar").style.width=(CH.length?d/CH.length*100:0)+"%";$("#progTxt").textContent=`${d}/${CH.length}`}
@@ -66,27 +57,30 @@ function progress(){const d=CH.filter(c=>done(c.n)).length;$("#progBar").style.w
 function route(){
  const h=decodeURIComponent(location.hash.slice(1)||"home");toggleNav(false);
  let m;document.onkeydown=null;
- const sec=/^qrh/.test(h)?"qrh":/^mem/.test(h)?"mem":/^cp/.test(h)?"cp":/^(lib|unlock)/.test(h)?"lib":h==="exam"?"exam":h==="offline"?"offline":"course";
+ const sec=/^fail/.test(h)?"fail":/^mem/.test(h)?"mem":h==="rev"?"rev":h==="exam"?"exam":h==="offline"?"offline":"course";
  document.querySelectorAll("[data-tab]").forEach(t=>t.classList.toggle("on",t.dataset.tab===sec));
- if(window.ATS&&ATS.route(h)){const mm=/^lib-(afm|qrh|sop|ccom)/.exec(h);markNav(mm?"lib-"+mm[1]:/^qrh-(normal|nc-)/.test(h)?"qrh-normal":/^qrh-t/.test(h)?"qrh-tests":/^qrh-(ref|img)/.test(h)?"qrh-ref":/^qrh/.test(h)?"qrh":/^mem/.test(h)?"mem":/^cp/.test(h)?"cp":h);return}
  if((m=/^ch-(\d+)$/.exec(h)))chapter(+m[1]);
  else if((m=/^quiz-(\d+)$/.exec(h)))quiz(+m[1]);
  else if(h==="exam")exam();
+ else if(h==="fail"||h.startsWith("fail-c"))failList(h.slice(6));
+ else if((m=/^fail-(\d+)$/.exec(h)))failCard(+m[1]);
+ else if(h==="mem")memList();
+ else if((m=/^mem-(\d+)(?:-(order))?$/.exec(h)))memDrill(+m[1],m[2]);
+ else if(h==="rev")revision();
  else if(h==="about")about();
  else if(h==="offline")offlinePage();
  else if(h.startsWith("search-"))search(h.slice(7));
  else home();
- markNav(h.startsWith("quiz-")?"ch-"+h.slice(5):h);window.scrollTo(0,0);
+ markNav(h.startsWith("quiz-")?"ch-"+h.slice(5):/^fail/.test(h)?"fail":/^mem/.test(h)?"mem":h);window.scrollTo(0,0);
 }
 function crumbs(parts){return `<div class="crumbs">${parts.map(p=>p[1]?`<a href="#${p[1]}">${esc(p[0])}</a>`:`<span>${esc(p[0])}</span>`).join("<i>›</i>")}</div>`}
-const NOTICE=`<div class="notice">Training material only, not for operational use. Figures come from the documents listed in About and may not match another aircraft or a later revision. Always use the current approved AFM, FCOM, QRH, MEL and company manuals.</div>`;
+const NOTICE=`<div class="notice">Training summaries in our own words, not for operational use. They do not replace a checklist: figures may not match another aircraft or a later revision. Always use the current approved AFM, FCOM, QRH, MEL and company manuals.</div>`;
 
 function home(){
  const d=CH.filter(c=>done(c.n)).length;
- let h=`<div class="quick top4"><a href="#qrh" class="qa qrhq"><span>⚡</span><b>QRH</b><small>Emergency and abnormal</small></a><a href="#mem" class="qa"><span>🧠</span><b>Memory items</b><small>Recall and order drills</small></a><a href="#qrh-normal" class="qa"><span>✅</span><b>Normal checklists</b><small>Tick as you go</small></a><a href="#cp" class="qa"><span>🎛</span><b>Cockpit panels</b><small>Learn where things are</small></a><a href="#lib" class="qa"><span>📚</span><b>Manuals</b><small>AFM, QRH, SOP, CCOM</small></a></div>
- ${window.ATS&&!ATS.has()?`<div class="notice" style="color:var(--text)">🔒 The QRH, memory items, cockpit panels and manuals open with the crew password, once per device. <a href="#unlock">Unlock now →</a></div>`:""}
+ let h=`<div class="quick top4"><a href="#fail" class="qa qrhq"><span>⚡</span><b>Failures</b><small>What it means, what you do</small></a><a href="#mem" class="qa"><span>🧠</span><b>Memory drills</b><small>Recall and put in order</small></a><a href="#rev" class="qa"><span>★</span><b>Revision sheet</b><small>All key points</small></a><a href="#exam" class="qa"><span>✎</span><b>Final exam</b><small>40 random questions</small></a></div>
  <div class="hero"><div class="ata">ATR 72-600 · TYPE RATING GROUND COURSE</div><h2>ATR 72-600 STATION</h2>
- <p style="margin:6px 0 0;color:#c9d4df">${CH.length} chapters on the aircraft, its systems and the SOP. Read the notes, learn the <b>key to keep</b> points, then pass each chapter check (${PASS*100}%). Progress is saved on this device and everything works offline once loaded.</p>
+ <p style="margin:6px 0 0;color:#c9d4df">${CH.length} chapters on the aircraft, its systems and the SOP, each with a diagram, plus ${FAIL.length} failure cases and ${MEM.length} memory drills. Read the summary, learn the <b>key to keep</b> points, then pass each chapter check (${PASS*100}%). Progress is saved on this device and everything works offline once loaded.</p>
  <div class="stats"><div><b>${CH.length}</b>chapters</div><div><b>${CH.reduce((a,c)=>a+c.quiz.length,0)}</b>check questions</div><div><b>${d}</b>passed</div></div>
  <div class="btnRow"><a class="btn" href="#ch-${(CH.find(c=>!done(c.n))||CH[0]).n}">${d?"Continue":"Start"} →</a><a class="btn ghost" href="#exam">Final exam</a><a class="btn ghost" href="#offline">⇣ Save offline</a></div></div>`;
  GROUPS.forEach(([g,ns])=>{h+=`<h3 style="margin:26px 0 0;color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.8px">${g}</h3><div class="grid">`;
@@ -97,11 +91,12 @@ function home(){
 function chapter(n){
  const c=byN(n);if(!c)return home();
  let h=crumbs([["Home","home"],[`Chapter ${n}`]])+`<div class="ata">CHAPTER ${n} · ${esc(c.ata)}</div><h2>${esc(c.t)}</h2><div class="lead">${c.lead}</div>`;
+ const dg=window.ATDG&&ATDG[n];if(dg)h+=`<figure class="dgm">${dg.s}<figcaption>${esc(dg.t)}</figcaption></figure>`;
  c.sections.forEach(s=>{h+=`<div class="card"><h3>${esc(s.h)}</h3>${(s.p||[]).map(p=>`<p>${p}</p>`).join("")}${s.b?`<ul>${s.b.map(b=>`<li>${b}</li>`).join("")}</ul>`:""}</div>`});
  h+=`<div class="keybox"><div class="kbh">🔑 Key to keep</div><ul>${c.keys.map(k=>`<li>${k}</li>`).join("")}</ul></div>`;
- h+=`<div class="ref">Reference: ${esc(c.ref)}</div>`;
- h+=`<div class="btnRow"><a class="btn ghost" href="#search-${encodeURIComponent(c.find)}">🔎 Find “${esc(c.find)}” in the manuals</a></div>`;
- if(window.ATS)h+=ATS.chapterExtras(c);
+ const fl=FAIL.filter(f=>f.c===n);
+ if(fl.length)h+=`<h3 class="qh">Failures in this chapter · ${fl.length}</h3><div class="flist">${fl.map(fRow).join("")}</div>`;
+ h+=`<div class="ref">Written from: ${esc(c.ref)}</div>`;
  const prev=CH[CH.indexOf(c)-1],next=CH[CH.indexOf(c)+1];
  h+=`<div class="btnRow"><a class="btn" href="#quiz-${n}">Chapter check (${c.quiz.length} questions) →</a>${prev?`<a class="btn ghost" href="#ch-${prev.n}">‹ ${esc(prev.t)}</a>`:""}${next?`<a class="btn ghost" href="#ch-${next.n}">${esc(next.t)} ›</a>`:""}</div>`;
  h+=NOTICE+foot();$("#main").innerHTML=h;
@@ -142,23 +137,113 @@ function search(term){
  CH.forEach(c=>{const items=[c.lead,...c.keys,...c.sections.flatMap(s=>[s.h,...(s.p||[]),...(s.b||[])])];
   items.forEach(t=>{const s=strip(t);if(re.test(s))hits.push([c,s])})});
  const mk=s=>esc(s).replace(new RegExp("("+term.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","ig"),"<mark>$1</mark>");
- const mh=window.ATS?ATS.find(term):[];const qh=window.ATS&&ATS.qrhFind?ATS.qrhFind(term):[];
+ const fh=FAIL.filter(f=>re.test(strip([f.t,f.w,...f.d,...f.k,f.r].join(" "))));
+ const mm=MEM.filter(x=>re.test([x.t,x.y,x.r,...x.s].join(" ")));
  $("#main").innerHTML=crumbs([["Home","home"],["Search"]])+`<h2>“${esc(term)}”</h2>
- <h3 class="qh">Course notes · ${hits.length}</h3><div class="card results">${hits.slice(0,60).map(([c,s])=>`<a href="#ch-${c.n}"><span class="ata">Ch ${c.n} · ${esc(c.t)}</span><br>${mk(s)}</a>`).join("")||"No match."}</div>
- ${qh.length?`<h3 class="qh">QRH checklists · ${qh.length}</h3><div class="card results">${qh.map(c=>`<a href="#qrh-nnc-${c.id.slice(4)}"><span class="ata">QRH ${esc(c.code)}${c.eff!=="ALL"?" · MSN "+esc(c.eff):""}</span><br>${mk(c.title)}</a>`).join("")}</div>`:""}
- <h3 class="qh">Manuals (AFM · QRH · SOP · CCOM) · ${mh.length}${mh.length>=30?"+":""}</h3>${window.ATS&&ATS.has()?`<div class="card results">${mh.map(x=>`<a href="#lib-${x.m.id}-${x.ci}-${x.pi}" data-hl="${esc(term)}"><span class="ata">${esc(x.m.name)} ${esc(x.p.l)} · ${esc(x.p.t)}</span>${x.line?`<br>${mk(x.line.slice(0,160))}`:""}</a>`).join("")||"No match."}</div>`:`<div class="notice" style="color:var(--text)">🔒 <a href="#unlock">Unlock the manuals</a> to search the AFM, QRH, SOP and CCOM too.</div>`}`;
- document.querySelectorAll("a[data-hl]").forEach(x=>x.onclick=()=>ATS.setHL(x.dataset.hl));
+ <h3 class="qh">Course · ${hits.length}</h3><div class="card results">${hits.slice(0,60).map(([c,s])=>`<a href="#ch-${c.n}"><span class="ata">Ch ${c.n} · ${esc(c.t)}</span><br>${mk(s)}</a>`).join("")||"No match."}</div>
+ <h3 class="qh">Failures · ${fh.length}</h3>${fh.length?`<div class="flist">${fh.map(fRow).join("")}</div>`:`<div class="card results">No match.</div>`}
+ ${mm.length?`<h3 class="qh">Memory drills · ${mm.length}</h3><div class="flist">${mm.map(mRow).join("")}</div>`:""}`;
 }
 function about(){
  $("#main").innerHTML=crumbs([["Home","home"],["About"]])+`<h2>About ATR 72-600 STATION</h2>
- <div class="card"><h3>What it is</h3><p>A self-study companion for the ATR 72-600 type-rating ground course, built on the same base as Q400 STATION.</p></div>
- <div class="card"><h3>Source documents</h3><ul><li>AFM ATR 72-600, Rev. 79, 08 OCT 2025 (EASA, kg)</li><li>QRH ATR 72-600, Rev. 82, 17 DEC 2025, MSN 1223, 1258 and 1266</li><li>SOP ATR 72-600, Edition 03, Revision 00, October 2025 (Air Algérie)</li><li>CCOM ATR 72-600, Rev. 6, 14 APR 2025</li><li>Cockpit panels poster, ATR Training Center, 2012, for training only</li></ul><p>The study notes are original summaries. The manuals belong to ATR and Air Algérie: they are stored encrypted and open only with the crew password.</p></div>
+ <div class="card"><h3>What it is</h3><p>A self-study companion for the ATR 72-600 type-rating ground course, built on the same base as Q400 STATION: ${CH.length} summarized chapters with diagrams, ${FAIL.length} failure cards, ${MEM.length} memory drills, a revision sheet, chapter checks and a final exam.</p></div>
+ <div class="card"><h3>Source documents</h3><ul><li>AFM ATR 72-600, Rev. 79, 08 OCT 2025 (EASA, kg)</li><li>QRH ATR 72-600, Rev. 82, 17 DEC 2025, MSN 1223, 1258 and 1266</li><li>SOP ATR 72-600, Edition 03, Revision 00, October 2025 (Air Algérie)</li><li>CCOM ATR 72-600, Rev. 6, 14 APR 2025</li></ul><p>Everything in this app is written in our own words, and every diagram is drawn for this course. It contains <b>no manual pages and no copied checklists</b>, so no password is needed. The manuals themselves belong to ATR and Air Algérie: read the approved versions through your company.</p><p>Failure cards and memory drills explain the idea of each procedure. On the aircraft, always read the procedure from the current QRH.</p></div>
  <div class="card"><h3>Not included yet</h3><ul><li><b>FCOM</b>: the system chapters cover limits, controls and failures, but not full system descriptions.</li><li><b>MEL</b>: no dispatch guide.</li><li><b>Weight and Balance Manual</b>: no loadsheet trainer.</li></ul></div>
  <div class="card"><h3>Disclaimer</h3><p><b>For training only. Not for operational use.</b> If anything differs, the current approved AFM, FCOM, QRH, MEL and company manuals take precedence.</p></div>
  <div class="card"><h3>Install and offline use</h3><ul><li>iPhone/iPad: open in Safari → Share → Add to Home Screen.</li><li>Android/Chrome: menu → Install app.</li><li>Use <a href="#offline">Save offline</a>; once the badge shows <b>✓ Offline ready</b>, everything works without a connection.</li><li>Your progress is stored only on this device.</li></ul><div class="btnRow"><button class="btn ghost" id="reset">Reset my progress</button></div></div>`+foot();
- $("#reset").onclick=()=>{if(confirm("Reset all chapter progress on this device?")){P={};save();progress();buildNav();about()}};
+ $("#reset").onclick=()=>{if(confirm("Reset all chapter progress and drill scores on this device?")){P={};save();MS={};msave();progress();buildNav();about()}};
 }
-function foot(){return `<footer>ATR 72-600 STATION · Domestic Airlines Training · For training only — refer to the approved AFM/FCOM.</footer>`}
+/* ---------- cleanup of the old manuals version ---------- */
+function cleanup(){
+ try{["atr72ck","atr72msn"].forEach(k=>localStorage.removeItem(k))}catch(e){}
+ try{if(window.indexedDB)indexedDB.deleteDatabase("atr72station")}catch(e){}
+}
+
+/* ---------- failures ---------- */
+const SYS=[[3,"Air"],[4,"Autopilot"],[5,"Electrical"],[6,"Fire and smoke"],[7,"Flight controls"],[8,"Fuel"],[9,"Hydraulics"],[10,"Ice"],[11,"Gear"],[12,"Navigation"],[13,"Doors and oxygen"],[14,"Engines"],[18,"Emergencies"]];
+const lvl=f=>f.v==="r"?`<span class="lv r">EMERGENCY</span>`:`<span class="lv a">ABNORMAL</span>`;
+function fRow(f){return `<a class="fRow ${f.v}" href="#fail-${f.i}">${lvl(f)}<span class="ft">${esc(f.t)}</span><span class="fs">${esc((SYS.find(x=>x[0]===f.c)||[0,"General"])[1])}</span></a>`}
+let FT=false;
+function failList(c){
+ c=c?+c:0;const list=FAIL.filter(f=>!c||f.c===c);
+ let h=crumbs([["Home","home"],["Failures"]])+`<h2>Failures</h2><p style="color:var(--muted)">Each card gives the idea behind a procedure: <b>what it means</b>, <b>what you do</b> and <b>what it costs you</b>. Learn the idea here; read the real procedure from the QRH on board.</p>`;
+ h+=`<div class="seg"><a class="chipb${c?"":" on"}" href="#fail">All · ${FAIL.length}</a>${SYS.filter(([n])=>FAIL.some(f=>f.c===n)).map(([n,t])=>`<a class="chipb${c===n?" on":""}" href="#fail-c${n}">${t} · ${FAIL.filter(f=>f.c===n).length}</a>`).join("")}</div>`;
+ const red=list.filter(f=>f.v==="r"),amb=list.filter(f=>f.v!=="r");
+ if(red.length)h+=`<h3 class="qh">Emergency · ${red.length}</h3><div class="flist">${red.map(fRow).join("")}</div>`;
+ if(amb.length)h+=`<h3 class="qh">Abnormal · ${amb.length}</h3><div class="flist">${amb.map(fRow).join("")}</div>`;
+ $("#main").innerHTML=h+NOTICE+foot();
+}
+function failCard(i){
+ const f=FAIL[i];if(!f)return failList();const ch=byN(f.c);
+ const same=FAIL.filter(x=>x.c===f.c),k=same.indexOf(f),prev=same[k-1],next=same[k+1];
+ let h=crumbs([["Home","home"],["Failures","fail"],[(SYS.find(x=>x[0]===f.c)||[0,""])[1],"fail-c"+f.c]])+`<div>${lvl(f)}</div><h2>${esc(f.t)}</h2>`;
+ h+=`<div class="seg"><button id="tm" class="${FT?"on":""}">${FT?"✓ ":""}Test me: hide the answers</button></div>`;
+ h+=`<div class="fc"><div class="fh">What it means</div><p>${f.w}</p></div>`;
+ h+=`<div class="fc ${FT?"hideAll":""}" id="fdo"><div class="fh">What you do</div><ol>${f.d.map(x=>`<li>${x}</li>`).join("")}</ol>${FT?`<button class="btn ghost reveal">Show</button>`:""}</div>`;
+ h+=`<div class="fc cost ${FT?"hideAll":""}"><div class="fh">What it costs you</div><ul>${f.k.map(x=>`<li>${x}</li>`).join("")}</ul>${FT?`<button class="btn ghost reveal">Show</button>`:""}</div>`;
+ h+=`<div class="tip">📕 On the aircraft, read the full procedure in the current QRH: <b>${esc(f.r)}</b>.</div>`;
+ if(ch)h+=`<div class="btnRow"><a class="btn ghost" href="#ch-${ch.n}">📖 Chapter ${ch.n}: ${esc(ch.t)}</a></div>`;
+ h+=`<div class="pager">${prev?`<a class="btn ghost" href="#fail-${prev.i}">‹ ${esc(prev.t)}</a>`:"<span></span>"}${next?`<a class="btn ghost" href="#fail-${next.i}">${esc(next.t)} ›</a>`:""}</div>`;
+ $("#main").innerHTML=h+NOTICE+foot();
+ $("#tm").onclick=()=>{FT=!FT;failCard(i)};
+ document.querySelectorAll(".reveal").forEach(b=>b.onclick=()=>{b.parentNode.classList.remove("hideAll");b.remove()});
+}
+
+/* ---------- memory drills ---------- */
+let MS={};try{MS=JSON.parse(localStorage.getItem("atr72mem")||"{}")}catch(e){}
+function msave(){try{localStorage.setItem("atr72mem",JSON.stringify(MS))}catch(e){}}
+const kind=x=>x[0]==="?"?"cond":x[0]==="@"?"ph":"act";
+const body=x=>/^[?@]/.test(x)?x.slice(1):x;
+function mRow(m){const sc=MS[m.i];return `<a class="fRow ${m.v}" href="#mem-${m.i}">${lvl(m)}<span class="ft">${esc(m.t)}</span><span class="fs">${sc?(sc.best===0?"✓ no mistake":"best: "+sc.best+" mistake"+(sc.best>1?"s":"")):m.s.filter(x=>kind(x)==="act").length+" actions"}</span></a>`}
+function memList(){
+ let h=crumbs([["Home","home"],["Memory drills"]])+`<h2>Memory drills</h2><p style="color:var(--muted)">The actions a crew does without the book, in order. Written here in plain study words so you understand them. <b>Learn the exact call-outs from the current QRH</b>: the wording on board is the reference.</p>`;
+ h+=`<div class="flist">${MEM.map(mRow).join("")}</div>`;
+ $("#main").innerHTML=h+NOTICE+foot();
+}
+function stepHTML(m,hide){let n=0;return m.s.map((x,j)=>{const k=kind(x);
+ if(k==="act")return `<button class="mstep${hide?" hid":""}" data-j="${j}"><span class="num">${++n}</span><span>${esc(x)}</span></button>`;
+ return `<div class="m${k}${hide?" hid":""}" data-j="${j}">${esc(body(x))}</div>`}).join("")}
+function memDrill(i,mode){
+ const m=MEM[i];if(!m)return memList();
+ let h=crumbs([["Home","home"],["Memory drills","mem"],[m.t]])+`<div>${lvl(m)}</div><h2>${esc(m.t)}</h2><div class="lead">${esc(m.y)}</div>`;
+ h+=`<div class="seg"><a class="chipb${mode?"":" on"}" href="#mem-${i}">1 · Recall</a><a class="chipb${mode?" on":""}" href="#mem-${i}-order">2 · Put in order</a></div>`;
+ if(!mode){
+  h+=`<p style="color:var(--muted)">Say the next item aloud, then tap to check it.</p><div class="mbox" id="mb">${stepHTML(m,true)}</div><div class="btnRow"><button class="btn ghost" id="all">Show all</button><button class="btn ghost" id="hide">Hide again</button><a class="btn" href="#mem-${i}-order">Put in order →</a></div>`;
+ }else{
+  h+=`<p style="color:var(--muted)">Tap the lines in the right order, including the conditions in yellow.</p><div class="mbox" id="done"></div><div class="pool" id="pool"></div><div id="res"></div>`;
+ }
+ h+=`<div class="tip">📕 Exact wording: current QRH, <b>${esc(m.r)}</b>.</div>`;
+ const nx=MEM[i+1];h+=`<div class="pager"><a class="btn ghost" href="#mem">All drills</a>${nx?`<a class="btn ghost" href="#mem-${nx.i}">${esc(nx.t)} ›</a>`:""}</div>`;
+ $("#main").innerHTML=h+NOTICE+foot();
+ if(!mode){
+  const els=[...document.querySelectorAll("#mb [data-j]")];
+  const nextHidden=()=>els.find(e=>e.classList.contains("hid"));
+  els.forEach(e=>e.onclick=()=>{const t=nextHidden();if(t)t.classList.remove("hid")});
+  $("#mb").onclick=e=>{if(e.target===$("#mb")){const t=nextHidden();if(t)t.classList.remove("hid")}};
+  $("#all").onclick=()=>els.forEach(e=>e.classList.remove("hid"));
+  $("#hide").onclick=()=>els.forEach(e=>e.classList.add("hid"));
+ }else{
+  let pos=0,err=0;const order=shuffle(m.s.map((_,j)=>j));
+  const pool=$("#pool"),done=$("#done");
+  pool.innerHTML=order.map(j=>`<button data-j="${j}" class="${kind(m.s[j])}">${esc(body(m.s[j]))}</button>`).join("");
+  pool.querySelectorAll("button").forEach(b=>b.onclick=()=>{const j=+b.dataset.j;
+   if(m.s[j]===m.s[pos]){const k=kind(m.s[pos]);done.insertAdjacentHTML("beforeend",`<div class="slot${k==="act"?"":" c"}">${esc(body(m.s[pos]))}</div>`);b.remove();pos++;
+    if(pos===m.s.length){const old=MS[i];MS[i]={best:old?Math.min(old.best,err):err,last:err};msave();
+     $("#res").innerHTML=`<div class="score" style="color:${err?"var(--amber)":"var(--green)"}">${err?err+" mistake"+(err>1?"s":"")+" — try again until it is clean":"Perfect, no mistake ✓"}</div><div class="btnRow"><button class="btn" id="again">Again</button></div>`;$("#again").onclick=()=>memDrill(i,"order")}}
+   else{err++;b.classList.add("no");setTimeout(()=>b.classList.remove("no"),500)}});
+ }
+}
+
+/* ---------- revision ---------- */
+function revision(){
+ let h=crumbs([["Home","home"],["Revision sheet"]])+`<h2>Revision sheet</h2><p style="color:var(--muted)">Every <b>key to keep</b> point, chapter by chapter. Read it the night before the exam.</p>`;
+ GROUPS.forEach(([g,ns])=>{h+=`<h3 class="qh">${g}</h3>`;ns.forEach(n=>{const c=byN(n);if(!c)return;
+  h+=`<div class="card rev"><h3><a href="#ch-${n}">${String(n).padStart(2,"0")} · ${esc(c.t)}</a></h3><ul>${c.keys.map(k=>`<li>${k}</li>`).join("")}</ul></div>`})});
+ h+=`<div class="btnRow"><button class="btn ghost" onclick="print()">🖨 Print</button><a class="btn" href="#exam">Final exam →</a></div>`;
+ $("#main").innerHTML=h+NOTICE+foot();
+}
+
+function foot(){return `<footer>ATR 72-600 STATION · Domestic Airlines Training · Original training summaries — refer to the approved AFM/FCOM/QRH.</footer>`}
 
 /* ---------- offline: status, save, install ---------- */
 const OFF={ready:false,files:0,total:(window.ATFILES||[]).length,persist:null,version:null};
@@ -199,7 +284,6 @@ function offlinePage(){
  h+=`<div class="card"><h3>Status on this device</h3>`+
   row("Connection",navigator.onLine?"online":"offline")+
   (sw?row("Course saved",OFF.ready?"yes — works offline":`not yet (${OFF.files}/${OFF.total} files)`,OFF.ready?"var(--green)":"var(--amber)"):row("Course saved","this copy runs from files on your computer — already offline","var(--green)"))+
-  row("QRH and manuals",window.ATS&&ATS.has()?"yes — saved on this device":"not yet: unlock once with the password",window.ATS&&ATS.has()?"var(--green)":"var(--amber)")+
   row("Installed as an app",standalone()?"yes":"no")+
   (sw?row("Storage protected",OFF.persist===true?"yes":OFF.persist===false?"best effort":"—"):"")+
   `<div class="btnRow">${sw?`<button class="btn" id="saveBtn">${OFF.ready?"↻ Save again (update)":"⇣ Save offline now"}</button>`:""}${installEvt&&!standalone()?`<button class="btn ghost" id="instBtn">＋ Install app</button>`:""}</div></div>`;
@@ -218,7 +302,7 @@ function offline(){
   navigator.serviceWorker.register("sw.js").then(reg=>{
    navigator.serviceWorker.ready.then(()=>setTimeout(checkCache,500));
    let reloaded=false,had=!!navigator.serviceWorker.controller;
-   navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had&&!reloaded){reloaded=true;if(window.ATBUSY)window.addEventListener("atidle",()=>setTimeout(()=>location.reload(),1500),{once:true});else location.reload()}else setTimeout(checkCache,500)});
+   navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had&&!reloaded){reloaded=true;location.reload()}else setTimeout(checkCache,500)});
    reg.update().catch(()=>{});
    reg.addEventListener("updatefound",()=>{const w=reg.installing;w&&w.addEventListener("statechange",()=>{
     if(w.state==="installed"&&navigator.serviceWorker.controller){const b=$("#offBadge");b.textContent="Update ↻";b.className="badge warn";b.onclick=e=>{e.preventDefault();w.postMessage({type:"skip"});setTimeout(()=>location.reload(),300)}}

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ATR 72-600 STATION · Domestic Airlines Training</title>
-<meta name="description" content="ATR 72-600 type-rating ground course: study notes, key points, quizzes, QRH trainer and manuals. Works offline.">
+<meta name="description" content="ATR 72-600 type-rating ground course: summarized chapters with diagrams, failure cards, memory drills, quizzes and exam. Works offline.">
 <meta name="theme-color" content="#0d1117">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -283,8 +283,35 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{o
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 @media(max-width:520px){.qsteps .ln .lv{max-width:60%}.l3{margin-left:34px!important}.l4,.l5{margin-left:40px!important}}
 .memBox{display:flex;flex-direction:column}.memBox>.memL{align-self:flex-start}
-@media(min-width:900px){.quick.top4{grid-template-columns:repeat(5,1fr)}}
-@media(max-width:860px){.prog .bar{display:none}.quick.top4 a:last-child{grid-column:1/-1}.bottom{background:#0d1117}}
+@media(min-width:900px){.quick.top4{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:860px){.prog .bar{display:none}.bottom{background:#0d1117}}
+/* v5: diagrams, failure cards, drills */
+figure.dgm{margin:0 0 18px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 10px 8px}
+figure.dgm svg{display:block;width:100%;max-width:560px;height:auto;margin:0 auto;font-family:-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif}
+figure.dgm figcaption{text-align:center;color:var(--muted);font-size:13px;margin-top:6px}
+.chipb{font-size:13px;padding:7px 12px;border:1px solid var(--line);border-radius:20px;background:var(--panel);color:var(--text);text-decoration:none;cursor:pointer;font-family:inherit}
+.chipb.on,.seg button.on{border-color:var(--accent);color:var(--accent);background:#2a1f13}
+.flist{display:flex;flex-direction:column;gap:6px}
+.fRow{display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid var(--line);border-left:4px solid var(--amber);border-radius:10px;background:var(--panel);color:var(--text);text-decoration:none}
+.fRow.r{border-left-color:var(--red)}.fRow:hover{border-color:var(--accent)}
+.fRow .ft{flex:1;font-weight:600}.fRow .fs{font-size:12px;color:var(--muted);white-space:nowrap}
+.lv{font:700 10px ui-monospace,Menlo,monospace;letter-spacing:.6px;padding:2px 6px;border-radius:5px;white-space:nowrap}
+.lv.r{background:#3a1313;color:#ff8a80}.lv.a{background:#33270c;color:#ffc46b}
+.fc{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:12px 0;position:relative}
+.fc .fh{font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--accent);font-weight:700}
+.fc p{margin:6px 0}.fc ol,.fc ul{margin:6px 0;padding-left:22px}.fc li{margin:6px 0}
+.fc.cost{border-color:#5a4520;background:#1f1a10}.fc.cost .fh{color:var(--amber)}
+.fc.hideAll ol,.fc.hideAll ul{filter:blur(7px);user-select:none}
+.fc .reveal{position:absolute;left:50%;top:55%;transform:translate(-50%,-50%)}
+.mbox{display:flex;flex-direction:column;gap:6px;margin:10px 0;cursor:pointer}
+.mstep{display:flex;gap:12px;align-items:center;text-align:left;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:11px 12px;color:var(--text);font:inherit;font-size:15px;cursor:pointer}
+.mstep .num{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--panel2);color:var(--accent);font:700 12px ui-monospace,Menlo,monospace}
+.mcond,.mph{font-weight:700;font-size:14px;padding:6px 2px 2px}.mcond{color:var(--amber)}.mph{color:#8fd4ff}
+.mcond::before{content:"IF  "}.mph::before{content:"◆  "}
+.mbox .hid{color:transparent!important;background:#222c38;border-color:#222c38}.mbox .hid *{visibility:hidden}
+.pool button.cond{border-color:#5a4520;color:#ffd28a}.pool button.ph{border-color:#2b5b80;color:#8fd4ff}
+.card.rev h3 a{color:var(--accent);text-decoration:none}
+@media print{.top,#nav,.bottom,.notice,.btnRow,.crumbs,footer{display:none!important}.wrap{display:block}body,main{background:#fff;color:#000}.card{border:1px solid #999;background:#fff;break-inside:avoid}.card *,b{color:#000!important}}
 </style>
 </head>
 <body>
@@ -292,7 +319,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{o
   <button class="menuBtn" id="menuBtn" aria-label="Open chapters">☰</button>
   <h1><span>ATR 72-600</span> STATION <small>Domestic Airlines · Type Rating Ground Course</small></h1>
   <div class="prog" title="Chapters completed"><div class="bar"><i id="progBar"></i></div><span id="progTxt">0/19</span></div>
-  <nav class="tabs" aria-label="Sections"><a data-tab="course" href="#home">📖 Course</a><a data-tab="qrh" href="#qrh">⚡ QRH</a><a data-tab="mem" href="#mem">🧠 Memory</a><a data-tab="cp" href="#cp">🎛 Cockpit</a><a data-tab="lib" href="#lib">📚 Manuals</a><a data-tab="exam" href="#exam">✎ Exam</a></nav>
+  <nav class="tabs" aria-label="Sections"><a data-tab="course" href="#home">📖 Course</a><a data-tab="fail" href="#fail">⚡ Failures</a><a data-tab="mem" href="#mem">🧠 Memory</a><a data-tab="rev" href="#rev">★ Revision</a><a data-tab="exam" href="#exam">✎ Exam</a></nav>
   <a class="badge" id="offBadge" href="#offline" title="Offline status">Online</a>
 </header>
 <div class="scrim" id="scrim"></div>
@@ -300,10 +327,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{o
   <nav id="nav" aria-label="Chapters"></nav>
   <main id="main"></main>
 </div>
-<nav class="bottom" aria-label="Sections"><a data-tab="course" href="#home"><span>📖</span>Course</a><a data-tab="qrh" href="#qrh"><span>⚡</span>QRH</a><a data-tab="mem" href="#mem"><span>🧠</span>Memory</a><a data-tab="cp" href="#cp"><span>🎛</span>Cockpit</a><a data-tab="lib" href="#lib"><span>📚</span>Manuals</a><a data-tab="exam" href="#exam"><span>✎</span>Exam</a></nav>
+<nav class="bottom" aria-label="Sections"><a data-tab="course" href="#home"><span>📖</span>Course</a><a data-tab="fail" href="#fail"><span>⚡</span>Failures</a><a data-tab="mem" href="#mem"><span>🧠</span>Memory</a><a data-tab="rev" href="#rev"><span>★</span>Revision</a><a data-tab="exam" href="#exam"><span>✎</span>Exam</a></nav>
 <script src="files.js"></script>
-<script src="station.js"></script>
 <script src="app.js"></script>
+<script src="diagrams.js"></script>
+<script src="data/failures.js"></script>
+<script src="data/memory.js"></script>
 <script src="data/ch01.js"></script>
 <script src="data/ch02.js"></script>
 <script src="data/ch03.js"></script>

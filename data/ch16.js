@@ -1,5 +1,5 @@
 AT.ch({n:16,id:"sop-dep",ata:"SOP 4.2–4.17",t:"SOP: preparation to cruise",ref:"SOP ATR 72-600 Ed. 03, sections 2.11, 3.10 and 4.2–4.17",qrh:[],cp:[1],find:"takeoff",
-lead:"From the dark cockpit to the cruise, in the order you do it. Use the Normal checklists page for the challenge-and-response items and this chapter for the flow and the traps.",
+lead:"From the dark cockpit to the cruise, in the order you do it. This chapter gives the flow and the traps. Read the challenge-and-response items from the approved checklist on board.",
 sections:[
 {h:"Before power-up",b:["Accumulator at least 1,600 psi. Note the real flap and control positions, then match the levers.","Step 1 is normally the first officer's; the external inspection is the captain's and is mandatory before <b>every</b> flight.","Brake handle PARKING, PLs at GI, gust lock on, CLs FUEL S.O., gear lever down."]},
 {h:"Take-off data",b:["Each pilot computes separately, then compares. Agree on TOW, speeds, trim, acceleration altitude and engine-out path.","ZFW and CG go into the FMS, and T.O DATA is confirmed for <b>icing or normal</b> conditions.","Icing expected below <b>1,500 ft AGL or within 10 minutes</b>: use icing speeds and anti-icing on for take-off."]},

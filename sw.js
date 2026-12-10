@@ -1,7 +1,7 @@
 // ATR 72-600 STATION — offline service worker.
 // Only caches named "atr72-…" are removed, so other apps on the same site (Q400 STATION) keep theirs.
 // Bump VERSION whenever any app file changes so installed copies update.
-const VERSION = "atr72-v4";
+const VERSION = "atr72-v5";
 importScripts("files.js");
 const FILES = self.ATFILES;
 
@@ -31,8 +31,6 @@ self.addEventListener("message", e => {
 });
 self.addEventListener("fetch", e => {
   const req = e.request;
-  // The manuals file is downloaded once by the unlock page and saved there, not here.
-  if (req.url.includes("pack.enc")) return;
   if (req.method !== "GET" || new URL(req.url).origin !== location.origin) return;
   // Pages: always answer from the saved app (works in airplane mode).
   if (req.mode === "navigate") {

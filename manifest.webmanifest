@@ -1,7 +1,7 @@
 {
   "name": "ATR 72-600 STATION",
   "short_name": "ATR STATION",
-  "description": "ATR 72-600 type-rating ground course, QRH and memory item trainer, offline.",
+  "description": "ATR 72-600 type-rating ground course: summaries, diagrams, failure cards and memory drills, offline.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
