@@ -1,0 +1,19 @@
+AT.ch({n:18,id:"emergency",ata:"QRH E70 · E99",t:"Emergency handling",ref:"QRH E70, E99, A70.12 · SOP 3.9, 6.5–6.9",qrh:["EMERGENCY"],cp:[],find:"emergency descent",
+lead:"The big four: engine failure at take-off, rejected take-off, emergency descent and evacuation. This chapter explains the reasons. Drill the exact items in the Memory items trainer.",
+sections:[
+{h:"Engine failure before V1",b:["Both PLs to <b>GI</b> and brake. Reverse is available even on one engine, with care.","The first officer holds the control column. Roll control into the live engine side."]},
+{h:"Engine failure after V1",b:["Hold direction with rudder. Once airborne, about <b>2°</b> of bank toward the live engine.","Check <b>autofeather</b> and <b>uptrim</b>. No uptrim: both PLs to the ramp.","Gear up. If the bleeds did not shut off, switch them off.","Acceleration altitude: ALT. At VFTO: PLs in the notch, <b>MCT</b>, flaps 0 (flaps <b>stay at 15 in icing</b>), IAS.","Only then shut down: PL to FI, CL to FTR then FUEL S.O."]},
+{h:"Single-engine flight",b:["MCT, APM off, TCAS <b>TA ONLY</b>, affected pack, bleed and generators off.","Icing on one engine: <b>flaps 15</b>, which improves drift-down and ceiling.","Approach: operating bleed off, CL 100 % OVRD, VAPP not below <b>VGA</b>.","At touchdown, hold the PL at or above FI until the nosewheel is down."]},
+{h:"Emergency descent",b:["Masks, communication and goggles as required, then descend: PLs to FI, CLs <b>100 % OVRD</b>.","SOP flow: lowest altitude in ALT SEL, IAS mode, heading mode, turn <b>45°</b> off track.","Speed VMO/MMO, or <b>less if structural damage is suspected</b>. Gear down can increase the rate, within its speed limits.","On battery only, VHF 1 is the radio that works."]},
+{h:"Evacuation",b:["Stop, parking brake, ATC, <b>AUTO PRESS DUMP on</b>, cabin lights, warn the cabin.","Both CLs to FTR then FUEL S.O., both fire handles, agents as required, pumps off, emergency lights on, then order the evacuation.","Battery off is last, so the PA works until the end.","The SOP lets CM1 act without a cross-check from CM2 here."]},
+{h:"Stall",b:["Column <b>push</b>, power up, flaps 15 if they were at 0, wings level.","Do not fight the stick pusher and do not retract flaps. Use rudder with care."]},
+{h:"Ditching and forced landing",b:["Ditching keeps the <b>gear up</b>, with an optimum attitude of 9°. Use the DITCH button at 500 ft.","A forced landing uses the gear as required.","GPWS and TERR off in both, so that false alerts do not distract you."]}],
+keys:["Icing with one engine: keep <b>flaps 15</b>","EFATO: no shutdown before VFTO in the sequence","Emergency descent: FI, <b>100 % OVRD</b>, VMO or less if damaged","Single engine approach: VAPP ≥ <b>VGA</b>","Stall: push first"],
+quiz:[
+{q:"Engine failure after V1 in icing conditions. Flaps at VFTO:",o:["0","Remain at 15","30","15, then 0 at MCT"],a:1,e:"Maintain flaps 15 in icing."},
+{q:"Engine failure after V1 and no uptrim:",o:["PWR MGT to MCT","PL 1+2 to the ramp","Reset the EEC","Flaps 0"],a:1,e:"Advance both levers to the ramp: you do it by hand."},
+{q:"Emergency descent with suspected structural damage. Speed:",o:["VMO","VmHB","VMO or less, as appropriate","VLE always"],a:2,e:"Reduce speed and manoeuvre with care."},
+{q:"First action on a stall:",o:["Add power","Flaps 15","Push the control column","Level the wings"],a:2,e:"Push first, then power, flaps and wings level."},
+{q:"Single engine approach: minimum VAPP:",o:["VREF","VGA","VmLB0","V2"],a:1,e:"Not less than VGA, and at least VREF +10 kt if the failed propeller still turns above 10 % NP."},
+{q:"In the evacuation checklist, when is the battery switched off?",o:["First","With the fuel pumps","Before the PA","Last, before leaving"],a:3,e:"The battery keeps the PA and lights alive until you leave."},
+{q:"TCAS on one engine:",o:["TA/RA","TA ONLY","STBY","OFF"],a:1,e:"The aircraft may not be able to follow a climb RA."}]});

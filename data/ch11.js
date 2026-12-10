@@ -1,0 +1,16 @@
+AT.ch({n:11,id:"gear",ata:"ATA 32",t:"Landing gear, brakes and steering",ref:"AFM LIM.5.32 · QRH A32 · SOP 3.8, 3.9, 4.21",qrh:["LANDING GEAR"],cp:[8],find:"landing gear",
+lead:"The gear is green, the steering is blue and the brakes use carbon discs. Most of this chapter is about handling on the ground.",
+sections:[
+{h:"Limits",b:["Extension <b>170 kt</b>, retraction <b>160 kt</b>, extended <b>185 kt</b>.","Over <b>165 kt</b> ground speed, all tyres must be replaced.","No pivoting on a gear with fully braked wheels, except in an emergency."]},
+{h:"Brakes",b:["Carbon wear depends on the <b>number</b> of applications and on temperature, not on how hard you press. Brake once and firmly, not often and lightly.","Taxi with the power levers at <b>GI</b>: braking against FI can trigger the hot-brake alert.","Check normal brakes on both sides, then EMER. EMER pressure is lower, so the stop is less sharp."]},
+{h:"Taxi speeds (SOP)",b:["<b>30 kt</b> on runways and long clear taxiways when dry, and on high-speed turn-offs.","<b>10 kt</b> on aprons and in turns of 90° or more.","Before a turn, no more than <b>15 kt</b>, then one firm application down to 5 kt."]},
+{h:"Steering",b:["Use the tiller for the first part of the take-off run only; the rudder is effective from about <b>40 kt</b>.","After landing, the captain takes the tiller at <b>70 kt</b> and the first officer holds the control wheel."]},
+{h:"Abnormal",b:["<b>Gravity extension</b>: lever down, then pull the emergency handle above the pedestal and hold it until green. Do not twist it. Expect <b>10 to 20 s</b>. The gear cannot be retracted afterwards.","<b>Unsafe indication</b>: a light missing on <b>one panel only</b> is disregarded. On both panels, use gravity extension.","<b>Antiskid fault</b>: landing distance <b>× 1.4</b>, brake with care.","<b>Hot brakes in flight</b>: below VLO, gear down, and leave it down until the alert goes out. At the gate use chocks and release the brake."]}],
+keys:["VLO <b>170</b> down / <b>160</b> up · VLE <b>185</b>","Carbon brakes: fewer, firmer applications","One panel only unsafe → disregard; both → gravity extension","Antiskid lost → LDG DIST <b>× 1.4</b>"],
+quiz:[
+{q:"Carbon brake wear depends mainly on:",o:["Pedal pressure","Number of applications and temperature","Length of each application","Runway length"],a:1,e:"One firm application wears less than many light ones."},
+{q:"Maximum taxi speed for a 90° turn (SOP):",o:["5 kt","10 kt","15 kt","20 kt"],a:1,e:"10 kt for turns of 90° or more."},
+{q:"Gear down, one green light missing on one panel only:",o:["Go around","Gravity extension","Disregard the unsafe indication","Recycle the gear"],a:2,e:"Both panels must disagree before the gravity extension is called for."},
+{q:"ANTISKID FAULT landing distance factor:",o:["1.15","1.25","1.4","1.5"],a:2,e:"× 1.4."},
+{q:"After a gravity extension, the gear:",o:["Can be retracted once","Cannot be retracted","Retracts with the auxiliary pump","Must be recycled"],a:1,e:"Plan performance with the gear down if you go around."},
+{q:"At what speed does the captain take the tiller after landing?",o:["100 kt","80 kt","70 kt","40 kt"],a:2,e:"The PM calls 70 knots, then the captain takes control of the steering."}]});

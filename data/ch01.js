@@ -1,0 +1,16 @@
+AT.ch({n:1,id:"general",ata:"ATA 05–12",t:"Aircraft general",ref:"CCOM 2.2–2.11, 4.7 · AFM GEN.4, LIM.1, LIM.2.4",qrh:[],cp:[0],find:"dimensions",
+lead:"The ATR 72-600 is a high-wing, two-pilot turboprop with six-blade propellers and no APU: the right engine does that job on the ground, in hotel mode. This chapter sets out its size, layout and danger areas.",
+sections:[
+{h:"The aeroplane in one look",b:["Two pilots minimum. Certified for VFR, IFR, flight in icing conditions and reverse-thrust taxi.","Maximum operating altitude <b>25,000 ft</b>.","Maximum <b>74</b> passenger seats on this AFM, limited by the emergency exits.","Range with maximum passengers: about <b>890 NM</b>.","The fleet covered by your QRH is <b>MSN 1223, 1258 and 1266</b>. Some procedures differ between them: always check the effectivity."]},
+{h:"Dimensions to remember",b:["Length <b>27.17 m</b> · span <b>27.05 m</b> · height <b>7.65 m</b> · wing area <b>61 m²</b>.","Wheelbase <b>10.77 m</b> · main-wheel track <b>4.10 m</b>.","Propeller diameter <b>3.93 m</b>, with about <b>0.84 m</b> between the blade tips and the fuselage."]},
+{h:"Pressurized and unpressurized areas",p:["The fuselage is pressurized except the <b>radome</b>, the <b>landing gear bay</b> and the <b>tail cone</b>."]},
+{h:"Cargo and tail prop",b:["Two forward cargo compartments sit between the cockpit and the cabin; one is at the rear.","Passengers board at the rear, so the aircraft can tip onto its tail. The <b>tail prop must be fitted before boarding or disembarking</b>.","The tip-up point is at <b>54 % MAC</b> (no wind, flat surface). More than <b>7 people</b> near the rear of an unloaded aircraft is the practical warning sign."]},
+{h:"Danger areas",b:["Keep people and vehicles clear whenever an engine runs or the <b>beacon</b> is on.","The propeller disc area is a danger of death. The hot exhaust reaches well behind each nacelle, on the right side too in hotel mode."]}],
+keys:["No APU: hotel mode uses engine 2 with its propeller braked","Length <b>27.17 m</b> · span <b>27.05 m</b> · height <b>7.65 m</b> · propeller <b>3.93 m</b>","Max operating altitude <b>25,000 ft</b>","Tail prop fitted before boarding; tip-up at <b>54 % MAC</b>"],
+quiz:[
+{q:"What replaces an APU on the ATR 72-600?",o:["A ground air cart only","Hotel mode on engine 2","Hotel mode on engine 1","A battery-driven pack"],a:1,e:"Engine 2 runs with its propeller held by the brake and supplies air and 28 V DC."},
+{q:"Maximum operating altitude:",o:["20,000 ft","23,000 ft","25,000 ft","27,000 ft"],a:2,e:"25,000 ft (AFM LIM.1)."},
+{q:"Which areas are unpressurized?",o:["Radome, landing gear bay and tail cone","Forward cargo and lavatory","Aft cargo only","Cockpit floor"],a:0,e:"The rest of the fuselage, cargo compartments included, is pressurized."},
+{q:"The CG position at which the aircraft tips up on its tail (no wind, flat surface):",o:["37 % MAC","39 % MAC","54 % MAC","60 % MAC"],a:2,e:"54 % MAC. This is why the tail prop is required for boarding and disembarking."},
+{q:"Propeller diameter:",o:["3.56 m","3.93 m","4.12 m","4.50 m"],a:1,e:"3.93 m."},
+{q:"Your QRH covers which aircraft serial numbers?",o:["1223, 1258, 1266","1223 only","All ATR 72-600","1200 to 1300"],a:0,e:"The normal checklist header lists 1223, 1258 and 1266. Check the effectivity on every procedure."}]});

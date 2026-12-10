@@ -1,0 +1,17 @@
+AT.ch({n:7,id:"flightcontrols",ata:"ATA 27",t:"Flight controls",ref:"CCOM 2.10 · AFM LIM.5.27, PRO.NOP.NSU.4 · QRH E27, A27 · SOP 3.9",qrh:["FLIGHT CONTROLS"],cp:[11,12],find:"pitch disconnect",
+lead:"Ailerons, elevators and rudder are moved by the pilots; flaps and spoilers need blue hydraulic pressure. Three protections stand out: the pitch coupling between the columns, the rudder travel limiter (TLU) and the stick pusher.",
+sections:[
+{h:"The surfaces",b:["Roll: ailerons, helped by hydraulic spoilers.","Flaps: <b>0, 15 and 30</b>.","Losing the blue system costs you flaps, spoilers and nosewheel steering."]},
+{h:"Pitch coupling",b:["The two columns are linked. Opposite inputs can disconnect them: fly from <b>one column only</b>.","With the elevators uncoupled, opposite dual inputs are <b>strictly forbidden</b>."]},
+{h:"Pitch control jam at take-off or landing: memory items",b:["Maximum <b>180 kt</b>.","Uncouple the columns, find the free one, and that pilot flies.","Then PITCH DISCONNECT: 30° maximum bank until flap extension, leave icing, Vmin OPS +10 kt, landing distance <b>× 1.15</b>.","Left elevator jammed: the stick pusher is inoperative. Right elevator jammed: the AP cannot be re-engaged."]},
+{h:"TLU: travel limiting unit",b:["It limits rudder travel at high speed. Check <b>TLU LO SPEED</b> displayed before landing.","TLU FAULT: set the switch by hand, HI above <b>185 kt</b>, LO below.","If LO SPEED never shows: Vmin OPS +10 kt, landing distance × 1.15, maximum crosswind <b>15 kt</b> on a dry runway.","OEB 64: long flight between 180 and 185 kt can give a false TLU alert, so avoid that speed band."]},
+{h:"Flap failures",b:["<b>FLAPS UNLK</b> (memory items): before V1, reject. After V1, VR and V2 rise automatically. On approach, go around at no less than Vmin OPS.","Reduced-flap landing: <b>× 2</b> for flaps 15 and <b>× 2.2</b> for flaps 0, applied to the flaps 30 distance. Pitch no more than <b>6°</b> in the flare.","Holding with flaps extended in icing is prohibited, except on one engine."]}],
+keys:["Pitch jam: max <b>180 kt</b>, uncouple, free column flies","TLU: HI above <b>185 kt</b>, LO below","FLAPS UNLK before V1 = reject; on approach = go-around","No-flap landing <b>× 2.2</b>, flaps 15 <b>× 2</b>, max flare pitch <b>6°</b>"],
+quiz:[
+{q:"PITCH CONTROL JAM at take-off. Maximum speed:",o:["160 kt","170 kt","180 kt","185 kt"],a:2,e:"180 kt, the first memory item of E27.01."},
+{q:"FLAPS UNLK on approach:",o:["Continue, VAPP +10","Go around","Select flaps 0 and land","Reset the MFC"],a:1,e:"Memory item: perform a go-around, not below Vmin OPS."},
+{q:"TLU FAULT at 200 kt. Set the TLU switch to:",o:["AUTO","LO SPD","HI SPD","OFF"],a:2,e:"Above 185 kt use HI SPD; below 185 kt use LO SPD."},
+{q:"Landing with flaps 0: factor on the flaps 30 landing distance:",o:["1.4","1.75","2","2.2"],a:3,e:"× 2.2. Flaps 15 is × 2."},
+{q:"After a pitch disconnect with the RIGHT elevator jammed:",o:["The stick pusher is inoperative","The AP cannot be re-engaged","The flaps are inoperative","Nothing changes"],a:1,e:"The left elevator affects the stick pusher; the right one affects the AP."},
+{q:"Which hydraulic system moves the flaps and spoilers?",o:["Green","Blue","Both","Neither, they are electric"],a:1,e:"They are on the blue system lost-equipment list."},
+{q:"Maximum pitch attitude during a reduced-flap flare:",o:["4°","5°","6°","9°"],a:2,e:"Do not exceed 6°, to protect the tail."}]});
