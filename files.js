@@ -4,7 +4,6 @@ self.ATFILES = [
   "./index.html",
   "./app.js",
   "./station.js",
-  "./pack.enc",
   "./files.js",
   "./manifest.webmanifest",
   "./icon-180.png",

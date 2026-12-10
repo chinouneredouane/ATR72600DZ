@@ -26,7 +26,7 @@ async function decryptPack(buf,pw){
  return JSON.parse(await new Response(ds).text());
 }
 const LOCAL=location.protocol==="file:";
-async function unlock(pw,file){
+async function unlock(pw,file,onStep){
  if(!(window.crypto&&crypto.subtle))throw new Error("Open the app over https, or from the folder with Chrome or Edge, to unlock the manuals.");
  if(!("DecompressionStream" in window))throw new Error("This browser is too old to open the manuals (update iOS to 16.4 or later, or use Chrome).");
  let buf;
@@ -35,8 +35,11 @@ async function unlock(pw,file){
   if(LOCAL)throw new Error("Choose the file pack.enc from the app folder first.");
   const res=await fetch("pack.enc").catch(()=>null)||await caches.match("pack.enc");
   if(!res||!res.ok)throw new Error("Could not load the manuals file. Connect to the internet once and try again.");
-  buf=await res.arrayBuffer();
+  const total=16382810,rd=res.body&&res.body.getReader?res.body.getReader():null;
+  if(rd){const parts=[];let n=0;for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;if(onStep)onStep(n,Math.max(total,n))}buf=await new Blob(parts).arrayBuffer()}
+  else buf=await res.arrayBuffer();
  }
+ if(onStep)onStep(1,1,"Opening the manuals…");
  const data=await decryptPack(buf,pw);
  data.meta=Object.assign({},data.meta,{unlocked:new Date().toISOString()});
  PACK.data=data;
@@ -50,9 +53,9 @@ const manual=id=>lib().find(m=>m.id===id);
 function unlockForm(){return `<form class="unlock" id="ulF" style="flex-wrap:wrap">${LOCAL?`<label style="width:100%;text-align:left;font-size:13px;color:var(--muted)">1 · Choose <b>pack.enc</b> from the app folder<input id="ulFile" type="file" accept=".enc" class="search" style="margin-top:6px"></label>`:""}<input id="ulPw" type="password" class="search" style="flex:1" placeholder="Crew password" aria-label="Crew password" autocomplete="current-password" autocapitalize="characters"><button class="btn" type="submit">Unlock</button></form><div id="ulMsg" class="msg" role="status"></div>`}
 function locked(what){return `<div class="lockBox"><div class="bigIcon">🔒</div><h3>${esc(what)} locked</h3><p>The QRH, AFM, SOP, CCOM and cockpit panels are proprietary and stored encrypted. Enter the crew password once: they are saved on this device and work offline.</p>${unlockForm()}</div>`}
 function wireUnlock(){const f=$("#ulF");if(!f)return;const say=h=>{const m=$("#ulMsg");if(m)m.innerHTML=h};
- f.onsubmit=async e=>{e.preventDefault();const btn=f.querySelector("button");btn.disabled=true;say("Unlocking… this takes a few seconds (about 16 MB).");
-  try{const fi=$("#ulFile");await unlock($("#ulPw").value,fi&&fi.files[0]);say('<span style="color:var(--green)">Unlocked ✓</span>');if(location.hash==="#unlock")unlockPage()}
-  catch(err){say(`<span style="color:var(--red)">${esc(err.message)}</span>`);btn.disabled=false}}}
+ f.onsubmit=async e=>{e.preventDefault();const btn=f.querySelector("button");btn.disabled=true;say("Starting the download (16 MB)…");window.ATBUSY=true;
+  try{const fi=$("#ulFile");await unlock($("#ulPw").value,fi&&fi.files[0],(n,t,m)=>say(m?m:`<b>Downloading the manuals: ${Math.round(n/t*100)}%</b> (${(n/1e6).toFixed(1)} of ${(t/1e6).toFixed(1)} MB)<span class="bar wide" style="display:block;margin-top:8px"><i style="width:${n/t*100}%"></i></span>Keep this page open. This is needed only once on this device.`));say('<span style="color:var(--green)">Unlocked ✓</span>');if(location.hash==="#unlock")unlockPage()}
+  catch(err){say(`<span style="color:var(--red)">${esc(err.message)}</span>`);btn.disabled=false}finally{window.ATBUSY=false;window.dispatchEvent(new Event("atidle"))}}}
 function render(html){$("#main").innerHTML=html;wireUnlock();window.scrollTo(0,0)}
 const fmtText=lines=>`<pre class="page">${esc(lines.join("\n"))}</pre>`;
 const DATA="data:image/webp;base64,";

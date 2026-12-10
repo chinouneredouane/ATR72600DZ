@@ -199,6 +199,7 @@ function offlinePage(){
  h+=`<div class="card"><h3>Status on this device</h3>`+
   row("Connection",navigator.onLine?"online":"offline")+
   (sw?row("Course saved",OFF.ready?"yes — works offline":`not yet (${OFF.files}/${OFF.total} files)`,OFF.ready?"var(--green)":"var(--amber)"):row("Course saved","this copy runs from files on your computer — already offline","var(--green)"))+
+  row("QRH and manuals",window.ATS&&ATS.has()?"yes — saved on this device":"not yet: unlock once with the password",window.ATS&&ATS.has()?"var(--green)":"var(--amber)")+
   row("Installed as an app",standalone()?"yes":"no")+
   (sw?row("Storage protected",OFF.persist===true?"yes":OFF.persist===false?"best effort":"—"):"")+
   `<div class="btnRow">${sw?`<button class="btn" id="saveBtn">${OFF.ready?"↻ Save again (update)":"⇣ Save offline now"}</button>`:""}${installEvt&&!standalone()?`<button class="btn ghost" id="instBtn">＋ Install app</button>`:""}</div></div>`;
@@ -217,7 +218,7 @@ function offline(){
   navigator.serviceWorker.register("sw.js").then(reg=>{
    navigator.serviceWorker.ready.then(()=>setTimeout(checkCache,500));
    let reloaded=false,had=!!navigator.serviceWorker.controller;
-   navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had&&!reloaded){reloaded=true;location.reload()}else setTimeout(checkCache,500)});
+   navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had&&!reloaded){reloaded=true;if(window.ATBUSY)window.addEventListener("atidle",()=>setTimeout(()=>location.reload(),1500),{once:true});else location.reload()}else setTimeout(checkCache,500)});
    reg.update().catch(()=>{});
    reg.addEventListener("updatefound",()=>{const w=reg.installing;w&&w.addEventListener("statechange",()=>{
     if(w.state==="installed"&&navigator.serviceWorker.controller){const b=$("#offBadge");b.textContent="Update ↻";b.className="badge warn";b.onclick=e=>{e.preventDefault();w.postMessage({type:"skip"});setTimeout(()=>location.reload(),300)}}
