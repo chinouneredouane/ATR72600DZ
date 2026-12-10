@@ -1,11 +1,10 @@
 /* Files saved for offline use (shared by the app and the service worker). */
-/* The manuals file is not on this site: the app asks for it when unlocking. */
-self.ATNOPACK = true;
 self.ATFILES = [
   "./",
   "./index.html",
   "./app.js",
   "./station.js",
+  "./pack.enc",
   "./files.js",
   "./manifest.webmanifest",
   "./icon-180.png",

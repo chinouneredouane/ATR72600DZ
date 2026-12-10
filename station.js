@@ -25,14 +25,14 @@ async function decryptPack(buf,pw){
  const ds=new Blob([plain]).stream().pipeThrough(new DecompressionStream("gzip"));
  return JSON.parse(await new Response(ds).text());
 }
-const LOCAL=location.protocol==="file:"||!!self.ATNOPACK;
+const LOCAL=location.protocol==="file:";
 async function unlock(pw,file){
  if(!(window.crypto&&crypto.subtle))throw new Error("Open the app over https, or from the folder with Chrome or Edge, to unlock the manuals.");
  if(!("DecompressionStream" in window))throw new Error("This browser is too old to open the manuals (update iOS to 16.4 or later, or use Chrome).");
  let buf;
  if(file)buf=await file.arrayBuffer();
  else{
-  if(LOCAL)throw new Error("Choose the manuals file (pack.enc) first.");
+  if(LOCAL)throw new Error("Choose the file pack.enc from the app folder first.");
   const res=await fetch("pack.enc").catch(()=>null)||await caches.match("pack.enc");
   if(!res||!res.ok)throw new Error("Could not load the manuals file. Connect to the internet once and try again.");
   buf=await res.arrayBuffer();
@@ -47,8 +47,8 @@ async function unlock(pw,file){
 const crumbs=parts=>`<div class="crumbs">${parts.map(p=>p[1]?`<a href="#${p[1]}">${esc(p[0])}</a>`:`<span>${esc(p[0])}</span>`).join("<i>›</i>")}</div>`;
 const lib=()=>PACK.data?PACK.data.lib:[];
 const manual=id=>lib().find(m=>m.id===id);
-function unlockForm(){return `<form class="unlock" id="ulF" style="flex-wrap:wrap">${LOCAL?`<label style="width:100%;text-align:left;font-size:13px;color:var(--muted)">Choose the manuals file (<b>pack.enc</b>) saved on this device<input id="ulFile" type="file" accept=".enc" class="search" style="margin-top:6px"></label>`:""}<input id="ulPw" type="password" class="search" style="flex:1" placeholder="Crew password" aria-label="Crew password" autocomplete="current-password" autocapitalize="characters"><button class="btn" type="submit">Unlock</button></form><div id="ulMsg" class="msg" role="status"></div>`}
-function locked(what){return `<div class="lockBox"><div class="bigIcon">🔒</div><h3>${esc(what)} locked</h3><p>The QRH, AFM, SOP, CCOM and cockpit panels are proprietary, so they are <b>not on this website</b>. If your instructor gave you the manuals file, choose it here and enter the crew password. The course, chapter checks and final exam need nothing more.</p>${unlockForm()}</div>`}
+function unlockForm(){return `<form class="unlock" id="ulF" style="flex-wrap:wrap">${LOCAL?`<label style="width:100%;text-align:left;font-size:13px;color:var(--muted)">1 · Choose <b>pack.enc</b> from the app folder<input id="ulFile" type="file" accept=".enc" class="search" style="margin-top:6px"></label>`:""}<input id="ulPw" type="password" class="search" style="flex:1" placeholder="Crew password" aria-label="Crew password" autocomplete="current-password" autocapitalize="characters"><button class="btn" type="submit">Unlock</button></form><div id="ulMsg" class="msg" role="status"></div>`}
+function locked(what){return `<div class="lockBox"><div class="bigIcon">🔒</div><h3>${esc(what)} locked</h3><p>The QRH, AFM, SOP, CCOM and cockpit panels are proprietary and stored encrypted. Enter the crew password once: they are saved on this device and work offline.</p>${unlockForm()}</div>`}
 function wireUnlock(){const f=$("#ulF");if(!f)return;const say=h=>{const m=$("#ulMsg");if(m)m.innerHTML=h};
  f.onsubmit=async e=>{e.preventDefault();const btn=f.querySelector("button");btn.disabled=true;say("Unlocking… this takes a few seconds (about 16 MB).");
   try{const fi=$("#ulFile");await unlock($("#ulPw").value,fi&&fi.files[0]);say('<span style="color:var(--green)">Unlocked ✓</span>');if(location.hash==="#unlock")unlockPage()}
