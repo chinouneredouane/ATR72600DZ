@@ -345,21 +345,50 @@ function melList(){
  document.querySelectorAll("#ma button").forEach(b=>b.onclick=()=>{MF.a=b.dataset.a;document.querySelectorAll("#ma button").forEach(x=>x.classList.toggle("on",x===b));draw()});
  draw();
 }
+let MCK={};try{MCK=JSON.parse(localStorage.getItem("atr72melck")||"{}")}catch(e){}
+function mckSave(){try{localStorage.setItem("atr72melck",JSON.stringify(MCK))}catch(e){}}
 function melItem(n){
  const x=MELD.items.find(i=>i.n===n);if(!x)return melList();
  const al=MELD.aml.filter(a=>a[2]===n||a[3].includes(n));
+ const st=MCK[n]=MCK[n]||{c:0,d:[]};const cs=x.cs||[];if(st.c>=cs.length)st.c=0;const c=cs[st.c];
  let h=crumbs([["Home","home"],["MEL guide","mel"],[n]])+`<div class="ata">ATA ${x.a} · ${esc(MELD.ata[x.a]||"")}</div><h2>${esc(n)} ${esc(x.t)}</h2>`;
- if(x.ri||x.nogo){h+=`<div class="mGrid4">
-  <div class="mBox catbox c${x.nogo?"A":x.ri==="-"?"N":x.ri}"><small>Category</small><b>${x.nogo?"NO GO":x.ri}</b><span>${x.nogo?"must work":RI[x.ri]}</span></div>
-  <div class="mBox"><small>Installed</small><b>${x.ni||"—"}</b><span>on the aircraft</span></div>
-  <div class="mBox"><small>Required</small><b>${x.nr||"—"}</b><span>for dispatch</span></div></div>
-  <div class="mFlags"><div class="flag${x.pl?" on m":""}">${x.pl?"✓":"—"} Placard</div><div class="flag${x.o?" on o":""}">${x.o?"✓":"—"} Crew procedure (O)</div><div class="flag${x.m?" on m":""}">${x.m?"✓":"—"} Maintenance procedure (M)</div></div>`}
- h+=`<div class="card"><h3>${x.s?"Conditions in short":"Conditions"}</h3><p>${x.s?esc(x.s):"Not summarized here. Read the conditions in the approved MEL: <b>every</b> condition must be met."}</p>${x.k>1?`<p style="color:var(--muted);font-size:13px">This item has ${x.k} cases (A, B…) with different conditions: pick the one that matches the failure.</p>`:""}</div>`;
+ if(x.s)h+=`<div class="lead">${esc(x.s)}</div>`;
+ if(x.nogo||!c){
+  h+=x.nogo?`<div class="goBox nogo"><b>NO GO</b><span>This item must work. Do not dispatch.</span></div>`:`<div class="card"><p>Crew information only: read the procedure in the approved MEL.</p></div>`;
+  if(x.op)h+=`<div class="ckGrp"><div class="ckH">Crew information</div>${x.op.map(o=>o[0]==="s"?`<div class="ckI">▸ ${esc(o[1])}</div>`:`<div class="ckI">${esc(o[1])}</div>`).join("")}</div>`;
+ }else{
+  if(cs.length>1)h+=`<div class="ckH">Which case matches the failure?</div><div class="seg" id="cs">${cs.map((k,i)=>`<button data-i="${i}" class="${i===st.c?"on":""}">${k.id?"Case "+k.id:"Case "+(i+1)}${k.t?": "+esc(k.t):""}</button>`).join("")}</div>`;
+  h+=`<div class="mGrid4"><div class="mBox catbox c${c.ri==="-"?"N":c.ri}"><small>Category</small><b>${c.ri}</b><span>${RI[c.ri]||""}</span></div><div class="mBox"><small>Installed</small><b>${c.ni||"—"}</b><span>on the aircraft</span></div><div class="mBox"><small>Required</small><b>${c.nr||"—"}</b><span>for dispatch</span></div></div>`;
+  const L=[];let k=0;const tick=(t,cls)=>{L.push(`<button class="mck${cls?" "+cls:""}" data-k="${k}"><span class="bx"></span><span>${t}</span></button>`);k++};
+  const grp=t=>L.push(`<div class="ckH">${t}</div>`),info=(t,cls)=>L.push(`<div class="ckI${cls?" "+cls:""}">${t}</div>`);
+  grp("1 · Before you start");tick("Defect entered in the technical log");tick(`Within the time limit: category ${c.ri} (${esc(RI[c.ri]||"")})`);
+  grp("2 · Dispatch conditions"+(c.h?` <small>${esc(c.h)}</small>`:""));(c.c||[]).forEach(t=>tick(esc(t)));if(c.note)info("Note: "+esc(c.note),"note");
+  if(c.pl){grp("3 · Placard");tick("Placard fitted next to the affected control or indicator")}
+  if(c.m){grp("(M) Maintenance procedure");
+   if(x.ms){info("Maintenance carries out these steps; check each is done:");x.ms.forEach(t=>/:\s*$/.test(t)?info(esc(t),"ph"):tick(esc(t),"m"))}
+   tick(`Maintenance procedure done and signed in the tech log${x.mr?` <small>(${esc(x.mr.join(", "))})</small>`:""}`,"m")}
+  if(c.o){grp("(O) Crew procedure");const ops=(x.op||[]).filter(o=>!o[2]||o[2]===c.id);let n0=k;
+   ops.forEach(o=>{const tx=o[1].replace(/^[−–-]\s*/,"");if((o[0]==="s"||o[0]==="i")&&/:\s*$/.test(tx))info(esc(tx),"ph");else if(o[0]==="s"||o[0]==="i")tick(esc(tx),"o");else if(o[0]==="p")info("● "+esc(o[1]),"ph");else if(o[0]==="q")info("■ "+esc(o[1]),"qc");else info("Note: "+esc(o[1]),"note")});
+   if(k===n0)tick("Crew procedure (O) read in the MEL and applied","o");
+   tick("Crew procedure briefed to both pilots","o")}
+  grp("Decision");tick("Captain accepts the aircraft with this item deferred");
+  h+=`<div id="goTop"></div><div class="ckList">${L.join("")}</div><div id="goBot"></div><div class="btnRow"><button class="btn ghost" id="ckReset">↺ Clear the ticks</button></div>`;
+  h+=`<p style="color:var(--muted);font-size:12.5px">Condition and procedure lines follow the wording of MEL rev 17.0, shortened. Always confirm against the current approved MEL.</p>`;
+ }
  if(al.length)h+=`<h3 class="qh">Alerts that point here</h3><div class="flist">${al.map(alRow).join("")}</div>`;
- h+=`<div class="tip">Before dispatch: tech log entry, maintenance action (M), placard, and the crew briefed on any (O) procedure. The captain decides.</div>`;
  const i=MELD.items.indexOf(x),p=MELD.items[i-1],q=MELD.items[i+1];
  h+=`<div class="pager">${p?`<a class="btn ghost" href="#mel-${p.n}">‹ ${p.n}</a>`:"<span></span>"}<a class="btn ghost" href="#mel">All items</a>${q?`<a class="btn ghost" href="#mel-${q.n}">${q.n} ›</a>`:""}</div>`;
  $("#main").innerHTML=h+MELNOTE+foot();
+ if(!c||x.nogo)return;
+ const btns=[...document.querySelectorAll(".mck")];
+ const paint=()=>{btns.forEach(b=>b.classList.toggle("done",st.d.includes(+b.dataset.k)));
+  const left=btns.length-st.d.filter(k=>k<btns.length).length;
+  const g=left===0?`<div class="goBox go"><b>GO</b><span>All conditions and actions are met for ${esc(n)}${cs.length>1?" case "+(c.id||st.c+1):""}.</span></div>`:`<div class="goBox wait"><b>${left}</b><span>item${left>1?"s":""} still to tick before GO</span></div>`;
+  $("#goTop").innerHTML=g;$("#goBot").innerHTML=left===0?g:"";mckSave()};
+ btns.forEach(b=>b.onclick=()=>{const k=+b.dataset.k,j=st.d.indexOf(k);if(j<0)st.d.push(k);else st.d.splice(j,1);paint()});
+ const cb=document.querySelectorAll("#cs button");cb.forEach(b=>b.onclick=()=>{st.c=+b.dataset.i;st.d=[];mckSave();melItem(n)});
+ $("#ckReset").onclick=()=>{st.d=[];paint()};
+ paint();
 }
 function melAlerts(){
  const gs=[...new Set(MELD.aml.map(a=>a[1]))];
