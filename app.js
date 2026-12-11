@@ -6,7 +6,7 @@
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 const strip=s=>String(s).replace(/<[^>]+>/g,"");
-const CH=[];const PLUS={};let FAIL=[],MEM=[],FCTM=[];
+const CH=[];const PLUS={};let FAIL=[],MEM=[],FCTM=[],MELD={ata:{},items:[],aml:[]};
 const PASS=0.75;
 const GROUPS=[
  ["Aircraft",[1,2,19,21]],
@@ -23,6 +23,7 @@ window.AT={
  fail(a){FAIL=a.map((f,i)=>Object.assign({i},f))},
  mem(a){MEM=a.map((m,i)=>Object.assign({i},m))},
  fctm(a){FCTM=a},
+ mel(d){MELD=d},
  plus(n,o){(PLUS[n]=PLUS[n]||[]).push(o)},
  start(){
   CH.sort((a,b)=>a.n-b.n);
@@ -43,6 +44,7 @@ function buildNav(){
  h+=`<div class="navSec">Train</div>
  <a class="navItem" href="#fail" data-r="fail"><span class="navNum">⚡</span><span>Failures<small>${FAIL.length} cases in plain words</small></span></a>
  <a class="navItem" href="#fctm" data-r="fctm"><span class="navNum">✈</span><span>FCTM guide<small>${FCTM.length} technique topics</small></span></a>
+ <a class="navItem" href="#mel" data-r="mel"><span class="navNum">📋</span><span>MEL guide<small>${MELD.items.length} items · alerts · practice</small></span></a>
  <a class="navItem" href="#mem" data-r="mem"><span class="navNum">🧠</span><span>Memory drills<small>Recall, then put in order</small></span></a>
  <a class="navItem" href="#wb" data-r="wb"><span class="navNum">⚖</span><span>Loading trainer<small>Weight and CG practice</small></span></a>
  <a class="navItem" href="#rev" data-r="rev"><span class="navNum">★</span><span>Revision sheet<small>Every key point on one page</small></span></a>`;
@@ -60,7 +62,7 @@ function progress(){const d=CH.filter(c=>done(c.n)).length;$("#progBar").style.w
 function route(){
  const h=decodeURIComponent(location.hash.slice(1)||"home");toggleNav(false);
  let m;document.onkeydown=null;
- const sec=/^fctm/.test(h)?"fctm":/^fail/.test(h)?"fail":/^mem/.test(h)?"mem":h==="rev"?"rev":h==="exam"?"exam":h==="offline"?"offline":"course";
+ const sec=/^mel/.test(h)?"mel":/^fctm/.test(h)?"fctm":/^fail/.test(h)?"fail":/^mem/.test(h)?"mem":h==="rev"?"rev":h==="exam"?"exam":h==="offline"?"offline":"course";
  document.querySelectorAll("[data-tab]").forEach(t=>t.classList.toggle("on",t.dataset.tab===sec));
  if((m=/^ch-(\d+)$/.exec(h)))chapter(+m[1]);
  else if((m=/^quiz-(\d+)$/.exec(h)))quiz(+m[1]);
@@ -72,19 +74,23 @@ function route(){
  else if(h==="rev")revision();
  else if(h==="wb")wbTrainer();
  else if(h==="fctm")fctmList();
+ else if(h==="mel")melList();
+ else if(h==="mel-alerts")melAlerts();
+ else if(h==="mel-drill")melDrill();
+ else if(/^mel-\d\d-\d\d-\d\d$/.test(h))melItem(h.slice(4));
  else if(h.startsWith("fctm-"))fctmTopic(h.slice(5));
  else if(h==="about")about();
  else if(h==="offline")offlinePage();
  else if(h.startsWith("search-"))search(h.slice(7));
  else home();
- markNav(h.startsWith("quiz-")?"ch-"+h.slice(5):/^fail/.test(h)?"fail":/^mem/.test(h)?"mem":/^fctm/.test(h)?"fctm":h);window.scrollTo(0,0);
+ markNav(h.startsWith("quiz-")?"ch-"+h.slice(5):/^fail/.test(h)?"fail":/^mem/.test(h)?"mem":/^fctm/.test(h)?"fctm":/^mel/.test(h)?"mel":h);window.scrollTo(0,0);
 }
 function crumbs(parts){return `<div class="crumbs">${parts.map(p=>p[1]?`<a href="#${p[1]}">${esc(p[0])}</a>`:`<span>${esc(p[0])}</span>`).join("<i>›</i>")}</div>`}
 const NOTICE=`<div class="notice">Training summaries in our own words, not for operational use. They do not replace a checklist: figures may not match another aircraft or a later revision. Always use the current approved AFM, FCOM, QRH, MEL and company manuals.</div>`;
 
 function home(){
  const d=CH.filter(c=>done(c.n)).length;
- let h=`<div class="quick top4"><a href="#fail" class="qa qrhq"><span>⚡</span><b>Failures</b><small>What it means, what you do</small></a><a href="#mem" class="qa"><span>🧠</span><b>Memory drills</b><small>Recall and put in order</small></a><a href="#fctm" class="qa"><span>✈</span><b>FCTM guide</b><small>How to fly it well</small></a><a href="#exam" class="qa"><span>✎</span><b>Final exam</b><small>40 random questions</small></a></div>
+ let h=`<div class="quick top4"><a href="#fail" class="qa qrhq"><span>⚡</span><b>Failures</b><small>What it means, what you do</small></a><a href="#mem" class="qa"><span>🧠</span><b>Memory drills</b><small>Recall and put in order</small></a><a href="#fctm" class="qa"><span>✈</span><b>FCTM guide</b><small>How to fly it well</small></a><a href="#mel" class="qa"><span>📋</span><b>MEL guide</b><small>Can we go?</small></a><a href="#rev" class="qa"><span>★</span><b>Revision sheet</b><small>All key points</small></a><a href="#exam" class="qa"><span>✎</span><b>Final exam</b><small>40 random questions</small></a></div>
  <div class="hero"><div class="ata">ATR 72-600 · TYPE RATING GROUND COURSE</div><h2>ATR 72-600 STATION</h2>
  <p style="margin:6px 0 0;color:#c9d4df">${CH.length} chapters on the aircraft, its systems and the SOP, each with a diagram, plus ${FAIL.length} failure cases, ${MEM.length} memory drills and an FCTM guide of ${FCTM.length} topics. Read the summary, learn the <b>key to keep</b> points, then pass each chapter check (${PASS*100}%). Progress is saved on this device and everything works offline once loaded.</p>
  <div class="stats"><div><b>${CH.length}</b>chapters</div><div><b>${CH.reduce((a,c)=>a+c.quiz.length,0)}</b>check questions</div><div><b>${d}</b>passed</div></div>
@@ -104,6 +110,7 @@ function chapter(n){
   if(s.d!=null&&ex[s.d]&&!used.has(s.d)){used.add(s.d);h+=fig(ex[s.d])}});
  ex.forEach((d,i)=>{if(!used.has(i))h+=fig(d)});
  if(n===21)h+=`<div class="btnRow"><a class="btn" href="#wb">⚖ Open the loading trainer</a></div>`;
+ if(n===20)h+=`<div class="btnRow"><a class="btn" href="#mel">📋 Open the MEL guide</a><a class="btn ghost" href="#mel-drill">Practise dispatch</a></div>`;
  h+=`<div class="keybox"><div class="kbh">🔑 Key to keep</div><ul>${c.keys.map(k=>`<li>${k}</li>`).join("")}</ul></div>`;
  const ft=FCTM.filter(t=>t.c===n);
  if(ft.length)h+=`<h3 class="qh">Flying technique (FCTM) · ${ft.length}</h3><div class="flist">${ft.map(tRow).join("")}</div>`;
@@ -153,16 +160,19 @@ function search(term){
  const fh=FAIL.filter(f=>re.test(strip([f.t,f.w,...f.d,...f.k,f.r].join(" "))));
  const mm=MEM.filter(x=>re.test([x.t,x.y,x.r,...x.s].join(" ")));
  const th=FCTM.filter(t=>re.test(strip([t.t,t.g,...t.b].join(" "))));
+ const mh=MELD.items.filter(x=>re.test(x.n+" "+x.t+" "+(x.s||""))),ah=MELD.aml.filter(x=>re.test(x[0]+" "+x[3]));
  $("#main").innerHTML=crumbs([["Home","home"],["Search"]])+`<h2>“${esc(term)}”</h2>
  <h3 class="qh">Course · ${hits.length}</h3><div class="card results">${hits.slice(0,60).map(([c,s])=>`<a href="#ch-${c.n}"><span class="ata">Ch ${c.n} · ${esc(c.t)}</span><br>${mk(s)}</a>`).join("")||"No match."}</div>
  <h3 class="qh">Failures · ${fh.length}</h3>${fh.length?`<div class="flist">${fh.map(fRow).join("")}</div>`:`<div class="card results">No match.</div>`}
  ${th.length?`<h3 class="qh">FCTM guide · ${th.length}</h3><div class="flist">${th.map(tRow).join("")}</div>`:""}
+ ${mh.length?`<h3 class="qh">MEL items · ${mh.length}</h3><div class="flist">${mh.slice(0,40).map(mlRow).join("")}</div>`:""}
+ ${ah.length?`<h3 class="qh">MEL alert list · ${ah.length}</h3><div class="flist">${ah.slice(0,30).map(alRow).join("")}</div>`:""}
  ${mm.length?`<h3 class="qh">Memory drills · ${mm.length}</h3><div class="flist">${mm.map(mRow).join("")}</div>`:""}`;
 }
 function about(){
  $("#main").innerHTML=crumbs([["Home","home"],["About"]])+`<h2>About ATR 72-600 STATION</h2>
  <div class="card"><h3>What it is</h3><p>A self-study companion for the ATR 72-600 type-rating ground course, built on the same base as Q400 STATION: ${CH.length} summarized chapters with diagrams, ${FAIL.length} failure cards, ${MEM.length} memory drills, a revision sheet, chapter checks and a final exam.</p></div>
- <div class="card"><h3>Source documents</h3><ul><li>FCOM ATR 72-600, Rev. 82, 02 JUN 2026</li><li>AFM ATR 72-600, Rev. 82, 02 JUN 2026 (EASA, kg)</li><li>QRH ATR 72-600, Rev. 82, 17 DEC 2025</li><li>FCTM ATR 72-600, September 2025, standards 3 and 4 (summarized in the FCTM guide)</li><li>MEL ATR 72-600 Air Algérie, Rev. 17.0, 15 JUN 2025</li><li>Weight and Balance Manual, Rev. 14, 11 JUN 2026</li><li>SOP ATR 72-600, Edition 03, Revision 00, October 2025 (Air Algérie)</li><li>CCOM ATR 72-600, Rev. 7.1, 01 JUN 2026</li></ul><p>Everything in this app is written in our own words, and every diagram is drawn for this course. It contains <b>no manual pages and no copied checklists</b>, so no password is needed. The manuals themselves belong to ATR and Air Algérie: read the approved versions through your company.</p><p>Failure cards and memory drills explain the idea of each procedure. On the aircraft, always read the procedure from the current QRH.</p></div>
+ <div class="card"><h3>Source documents</h3><ul><li>FCOM ATR 72-600, Rev. 82, 02 JUN 2026</li><li>AFM ATR 72-600, Rev. 82, 02 JUN 2026 (EASA, kg)</li><li>QRH ATR 72-600, Rev. 82, 17 DEC 2025</li><li>FCTM ATR 72-600, September 2025, standards 3 and 4 (summarized in the FCTM guide)</li><li>MEL ATR 72-600 Air Algérie, Rev. 17.0, 15 JUN 2025 (quick reference in the MEL guide)</li><li>Weight and Balance Manual, Rev. 14, 11 JUN 2026</li><li>SOP ATR 72-600, Edition 03, Revision 00, October 2025 (Air Algérie)</li><li>CCOM ATR 72-600, Rev. 7.1, 01 JUN 2026</li></ul><p>Everything in this app is written in our own words, and every diagram is drawn for this course. It contains <b>no manual pages and no copied checklists</b>, so no password is needed. The manuals themselves belong to ATR and Air Algérie: read the approved versions through your company.</p><p>Failure cards and memory drills explain the idea of each procedure. On the aircraft, always read the procedure from the current QRH.</p></div>
  <div class="card"><h3>Checked against the 2026 documents</h3><p>The limits in the course were compared with AFM rev 82. The FCOM, FCTM, MEL and WBM added system descriptions, 23 schematics and three chapters (MEL, weight and balance, flying technique). The descent planning point in chapter 17 was corrected to follow the FCTM.</p></div>
  <div class="card"><h3>Disclaimer</h3><p><b>For training only. Not for operational use.</b> If anything differs, the current approved AFM, FCOM, QRH, MEL and company manuals take precedence.</p></div>
  <div class="card"><h3>Install and offline use</h3><ul><li>iPhone/iPad: open in Safari → Share → Add to Home Screen.</li><li>Android/Chrome: menu → Install app.</li><li>Use <a href="#offline">Save offline</a>; once the badge shows <b>✓ Offline ready</b>, everything works without a connection.</li><li>Your progress is stored only on this device.</li></ul><div class="btnRow"><button class="btn ghost" id="reset">Reset my progress</button></div></div>`+foot();
@@ -308,6 +318,69 @@ function fctmTopic(id){
  if(ch)h+=`<div class="btnRow"><a class="btn ghost" href="#ch-${ch.n}">📖 Chapter ${ch.n}: ${esc(ch.t)}</a></div>`;
  h+=`<div class="pager">${prev?`<a class="btn ghost" href="#fctm-${prev.id}">‹ ${esc(prev.t)}</a>`:"<span></span>"}${next?`<a class="btn ghost" href="#fctm-${next.id}">${esc(next.t)} ›</a>`:`<a class="btn ghost" href="#fctm">All topics</a>`}</div>`;
  $("#main").innerHTML=h+NOTICE+foot();
+}
+
+/* ---------- MEL guide ---------- */
+const RI={A:"time limit written in the item",B:"3 calendar days",C:"10 calendar days",D:"120 calendar days","-":"see the referenced item"};
+const melTabs=a=>`<div class="seg"><a class="chipb${a==="mel"?" on":""}" href="#mel">Items</a><a class="chipb${a==="alerts"?" on":""}" href="#mel-alerts">Alerts at the gate</a><a class="chipb${a==="drill"?" on":""}" href="#mel-drill">Practice</a><a class="chipb" href="#ch-20">How to read the MEL</a></div>`;
+const MELNOTE=`<div class="notice">Quick reference built from MEL rev 17.0 (15 JUN 2025), written before the standard 4 aircraft joined the fleet: for that aircraft, use its current MEL. Summaries are in our own words. Dispatch is always decided with the approved MEL, the technical log and maintenance.</div>`;
+const hasItem=n=>MELD.items.some(x=>x.n===n);
+function catB(x){return x.nogo?`<span class="cat cA">NO GO</span>`:x.ri?`<span class="cat c${x.ri==="-"?"N":x.ri}">${x.ri}</span>`:`<span class="cat cN">(O)</span>`}
+function mlRow(x){return `<a class="mItem" href="#mel-${x.n}"><span class="pl">${x.n}</span><span class="mt">${esc(x.t)}${x.s?`<small>${esc(x.s)}</small>`:""}</span><span class="bd">${catB(x)}${x.ni?`<span class="bdg">${x.ni}/${x.nr}</span>`:""}${x.o?`<span class="bdg o">O</span>`:""}${x.m?`<span class="bdg m">M</span>`:""}</span></a>`}
+function resB(r){return r==="NO"?`<span class="vd no">NO DISPATCH</span>`:r==="EWD"?`<span class="vd if">EWD PROCEDURE</span>`:r==="IF"?`<span class="vd dep">DEPENDS</span>`:`<span class="vd act">MEL ${esc(r)}</span>`}
+function alRow(a){const link=/^\d\d-\d\d-\d\d$/.test(a[2])&&hasItem(a[2]);
+ return `<${link?`a href="#mel-${a[2]}"`:"div"} class="alRow"><span class="an">${esc(a[0])}</span>${resB(a[2])}${a[3]?`<small>${esc(a[3])}</small>`:""}</${link?"a":"div"}>`}
+let MF={q:"",a:""};
+function melList(){
+ const atas=[...new Set(MELD.items.map(x=>x.a))];
+ let h=crumbs([["Home","home"],["MEL guide"]])+`<h2>MEL guide</h2><p style="color:var(--muted)">Something is inoperative: can the aircraft go? Find the item, check its category and what must still work. <b>★</b> items have their conditions summarized here; for the others, read the approved MEL.</p>`+melTabs("mel");
+ h+=`<div class="catRow">${["A","B","C","D"].map(c=>`<div><span class="cat c${c}">${c}</span><small>${RI[c]}</small></div>`).join("")}</div>`;
+ h+=`<input class="search big" id="mq" type="search" placeholder="Search: pump, ADC, 29-11, antiskid…" value="${esc(MF.q)}">`;
+ h+=`<div class="seg" id="ma"><button class="${MF.a?"":"on"}" data-a="">All</button><button data-a="key" class="${MF.a==="key"?"on":""}">★ Summarized</button>${atas.map(a=>`<button data-a="${a}" class="${MF.a===a?"on":""}">${a} ${esc(MELD.ata[a]||"")}</button>`).join("")}</div><div id="ml"></div>`;
+ $("#main").innerHTML=h+MELNOTE+foot();
+ const draw=()=>{const re=MF.q?new RegExp(MF.q.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"i"):null;
+  const l=MELD.items.filter(x=>(!MF.a||(MF.a==="key"?!!x.s:x.a===MF.a))&&(!re||re.test(x.n+" "+x.t+" "+(x.s||""))));
+  $("#ml").innerHTML=`<div class="msg">${l.length} item${l.length===1?"":"s"}</div><div class="flist">${l.map(mlRow).join("")}</div>`};
+ $("#mq").addEventListener("input",e=>{MF.q=e.target.value.trim();draw()});
+ document.querySelectorAll("#ma button").forEach(b=>b.onclick=()=>{MF.a=b.dataset.a;document.querySelectorAll("#ma button").forEach(x=>x.classList.toggle("on",x===b));draw()});
+ draw();
+}
+function melItem(n){
+ const x=MELD.items.find(i=>i.n===n);if(!x)return melList();
+ const al=MELD.aml.filter(a=>a[2]===n||a[3].includes(n));
+ let h=crumbs([["Home","home"],["MEL guide","mel"],[n]])+`<div class="ata">ATA ${x.a} · ${esc(MELD.ata[x.a]||"")}</div><h2>${esc(n)} ${esc(x.t)}</h2>`;
+ if(x.ri||x.nogo){h+=`<div class="mGrid4">
+  <div class="mBox catbox c${x.nogo?"A":x.ri==="-"?"N":x.ri}"><small>Category</small><b>${x.nogo?"NO GO":x.ri}</b><span>${x.nogo?"must work":RI[x.ri]}</span></div>
+  <div class="mBox"><small>Installed</small><b>${x.ni||"—"}</b><span>on the aircraft</span></div>
+  <div class="mBox"><small>Required</small><b>${x.nr||"—"}</b><span>for dispatch</span></div></div>
+  <div class="mFlags"><div class="flag${x.pl?" on m":""}">${x.pl?"✓":"—"} Placard</div><div class="flag${x.o?" on o":""}">${x.o?"✓":"—"} Crew procedure (O)</div><div class="flag${x.m?" on m":""}">${x.m?"✓":"—"} Maintenance procedure (M)</div></div>`}
+ h+=`<div class="card"><h3>${x.s?"Conditions in short":"Conditions"}</h3><p>${x.s?esc(x.s):"Not summarized here. Read the conditions in the approved MEL: <b>every</b> condition must be met."}</p>${x.k>1?`<p style="color:var(--muted);font-size:13px">This item has ${x.k} cases (A, B…) with different conditions: pick the one that matches the failure.</p>`:""}</div>`;
+ if(al.length)h+=`<h3 class="qh">Alerts that point here</h3><div class="flist">${al.map(alRow).join("")}</div>`;
+ h+=`<div class="tip">Before dispatch: tech log entry, maintenance action (M), placard, and the crew briefed on any (O) procedure. The captain decides.</div>`;
+ const i=MELD.items.indexOf(x),p=MELD.items[i-1],q=MELD.items[i+1];
+ h+=`<div class="pager">${p?`<a class="btn ghost" href="#mel-${p.n}">‹ ${p.n}</a>`:"<span></span>"}<a class="btn ghost" href="#mel">All items</a>${q?`<a class="btn ghost" href="#mel-${q.n}">${q.n} ›</a>`:""}</div>`;
+ $("#main").innerHTML=h+MELNOTE+foot();
+}
+function melAlerts(){
+ const gs=[...new Set(MELD.aml.map(a=>a[1]))];
+ let h=crumbs([["Home","home"],["MEL guide","mel"],["Alerts at the gate"]])+`<h2>Alerts at the gate</h2><p style="color:var(--muted)">An alert is on the EWD before departure. What does it mean for dispatch? This list is only a first step: maintenance must find the cause, and only then can an MEL item be used.</p>`+melTabs("alerts");
+ h+=`<div class="catRow al"><div>${resB("NO")}<small>fix before flight</small></div><div>${resB("29-11-01")}<small>possible under that item</small></div><div>${resB("EWD")}<small>apply it, then assess</small></div><div>${resB("IF")}<small>see the note</small></div></div>`;
+ h+=`<input class="search big" id="aq" type="search" placeholder="Search an alert: HYD, ELEC, PACK…"><div id="al"></div>`;
+ $("#main").innerHTML=h+MELNOTE+foot();
+ const draw=q=>{const re=q?new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"i"):null;let o="";
+  gs.forEach(g=>{const l=MELD.aml.filter(a=>a[1]===g&&(!re||re.test(a[0]+" "+a[3])));if(l.length)o+=`<h3 class="qh">${esc(g)} · ${l.length}</h3><div class="flist">${l.map(alRow).join("")}</div>`});
+  $("#al").innerHTML=o||`<div class="msg">No match.</div>`};
+ $("#aq").addEventListener("input",e=>draw(e.target.value.trim()));draw("");
+}
+function melDrill(){
+ const Q=[],cats=["A","B","C","D"],lbl=c=>`${c}: ${RI[c]}`;
+ shuffle(MELD.aml.filter(a=>a[2]!=="IF")).slice(0,5).forEach(a=>{const k=a[2]==="NO"?0:a[2]==="EWD"?2:1;
+  Q.push({q:`At the gate, <b>${esc(a[0])}</b> is on the EWD. According to the alert list:`,o:["No dispatch until fixed","Dispatch may be possible under an MEL item, once the cause is found","Apply the EWD procedure, then assess","It can always be ignored on the ground"],a:k,e:k===1?`It points to item ${esc(a[2])}${hasItem(a[2])?` (${esc(MELD.items.find(i=>i.n===a[2]).t)})`:""}. Maintenance must find the cause first.`:k===0?"The list gives NO DISPATCH: the fault must be fixed.":"Apply the EWD procedure and then assess the situation."})});
+ shuffle(MELD.items.filter(x=>x.s&&x.ri&&cats.includes(x.ri))).slice(0,5).forEach(x=>{
+  Q.push({q:`<b>${esc(x.n)} ${esc(x.t)}</b> is deferred under the MEL. Its rectification category is:`,o:cats.map(lbl),a:cats.indexOf(x.ri),e:esc(x.s)})});
+ const list=shuffle(Q);
+ $("#main").innerHTML=crumbs([["Home","home"],["MEL guide","mel"],["Practice"]])+`<h2>Dispatch practice</h2><p style="color:var(--muted)">${list.length} questions from your MEL and its alert list. A new set each time.</p>`+melTabs("drill")+quizHTML(list)+`<div id="res"></div>`+MELNOTE+foot();
+ runQuiz(list,(r,t)=>{$("#res").innerHTML=`<div class="score" style="color:${r/t>=PASS?"var(--green)":"var(--amber)"}">${r}/${t} · ${Math.round(r/t*100)}%</div><div class="btnRow"><button class="btn" id="again">New set</button><a class="btn ghost" href="#mel">MEL items</a></div>`;$("#again").onclick=melDrill;$("#res").scrollIntoView({behavior:"smooth"})});
 }
 
 /* ---------- revision ---------- */

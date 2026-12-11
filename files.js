@@ -36,5 +36,6 @@ self.ATFILES = [
   "./data/ch21.js",
   "./data/ch22.js",
   "./data/fcom.js",
-  "./data/fctm.js"
+  "./data/fctm.js",
+  "./data/mel.js"
 ];
