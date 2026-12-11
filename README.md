@@ -4,10 +4,13 @@ Offline study app for the ATR 72-600 type rating. No password, nothing to unlock
 
 **Open the app:** https://chinouneredouane.github.io/ATR72600DZ/
 
-- **Course**: 19 summarized chapters, each with its own diagram, 129 check questions, and a final exam of 40 random questions (pass mark 75 %).
+- **Course**: 22 summarized chapters with 42 original schematics, 169 check questions, and a final exam of 40 random questions (pass mark 75 %). New in v6: system descriptions from the FCOM, and chapters on the MEL, weight and balance, and flying technique (FCTM).
 - **Failures**: 67 cards. Each one gives what the failure means, what you do and what it costs you, with a *Test me* mode.
 - **Memory drills**: 20 drills, *Recall* and *Put in order*.
+- **Loading trainer**: practise the weight chain and the CG in % MAC.
 - **Revision sheet**: every key point on one page, printable.
+
+Written from: FCOM and AFM rev 82 (June 2026), QRH rev 82, FCTM September 2025, MEL rev 17.0, WBM rev 14, SOP edition 03 and CCOM rev 7.1. Fleet: 7T-VUT, 7T-VUV, 7T-VUW and 7T-VUA.
 
 Everything is written in our own words and every diagram is drawn for this course. The app contains no manual pages and no copied checklists. On the aircraft, always use the current approved AFM, FCOM, QRH, MEL and company manuals.
 
@@ -19,7 +22,7 @@ On a PC without internet, open `index.html` from this folder with Chrome or Edge
 
 ## Edit the content
 - Chapters: one file per chapter in `data/`. In a question, `a` is the position of the right answer, starting at 0.
-- Failure cards: `data/failures.js`. Memory drills: `data/memory.js`. Diagrams: `diagrams.js`.
+- Failure cards: `data/failures.js`. Memory drills: `data/memory.js`. Diagrams: `diagrams.js` and `diagrams2.js`. FCOM system sections: `data/fcom.js`.
 - After any change, increase `VERSION` in `sw.js` so installed copies update.
 
 For training only. Not for operational use.

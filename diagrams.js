@@ -101,8 +101,8 @@ D[16]=S(262,"Take-off in five moments",(()=>{let s=Ln(14,190,290,190,C.l,6)+P("M
  [[84,182,"70 kt",C.a],[150,182,"V1",C.r],[206,177,"VR",C.b]].forEach(([x,y,t,c])=>{s+=Dot(x,y,c,7)+T(x,y-16,t,{w:700,c})});
  s+=Dot(262,130,C.g,7)+T(250,122,"35 ft: V2",{a:"end",w:700,c:C.g})+Dot(318,60,C.o,7)+T(306,50,"Acceleration altitude",{a:"end",w:700,c:C.o})+T(306,68,"climb power, then flaps 0",{a:"end",c:C.m,s:13});
  s+=T(14,216,"Before 70 kt: stop for anything unsafe",{a:"start",c:C.a})+T(14,236,"70 kt to V1: stop only for a major failure",{a:"start",c:C.r})+T(14,256,"After V1: continue",{a:"start",c:C.g});return s})());
-D[17]=S(250,"Slow down in two points",(()=>{let s=P("M14 40L372 190",C.o,4)+Ln(14,198,386,198,C.l,4);
- [[96,"13 NM","170 kt, power idle",C.b],[196,"8 NM","start configuring",C.a],[296,"1,000 ft","stable",C.g]].forEach(([x,h,t,c])=>{const y=40+(x-14)*150/358;s+=Ln(x,y,x,198,c,1.5,"4 4")+Dot(x,y,c,7)+T(x+10,y-22,h,{a:"start",w:700,c})+T(x+10,y-5,t,{a:"start",c:C.m})});
+D[17]=S(250,"Slow down by 13 NM, key point at 8 NM",(()=>{let s=P("M14 40L372 190",C.o,4)+Ln(14,198,386,198,C.l,4);
+ [[96,"13 NM","power idle, slow down",C.b],[196,"8 NM key point","170 kt, flaps 0",C.a],[296,"1,000 ft","stable",C.g]].forEach(([x,h,t,c])=>{const y=40+(x-14)*150/358;s+=Ln(x,y,x,198,c,1.5,"4 4")+Dot(x,y,c,7)+T(x+10,y-22,h,{a:"start",w:700,c})+T(x+10,y-5,t,{a:"start",c:C.m})});
  s+=T(20,26,"240 kt",{a:"start",w:700});
  s+=T(200,222,"Distance = thousands of feet to lose × 3",{})+T(200,243,"Descent rate = ground speed × 5",{});return s})());
 D[18]=S(300,"Engine failure after V1",(()=>{let s=Ln(14,200,130,200,C.l,6)+P("M20 194H90Q116 194 136 160L178 90H290L384 40",C.o,4);
@@ -110,5 +110,5 @@ D[18]=S(300,"Engine failure after V1",(()=>{let s=Ln(14,200,130,200,C.l,6)+P("M2
  s+=T(234,78,"speed builds",{c:C.m,s:13});
  [["1","Keep straight, rotate",C.r],["2","Gear up, check feather and boost",C.a],["3","Acceleration altitude: level off",C.b],["4","VFTO: flaps 0, MCT, then shut down",C.g]].forEach(([n,t,c],i)=>{s+=T(22,226+i*22,n,{w:700,c})+T(38,226+i*22,t,{a:"start"})});return s})());
 D[19]=S(300,"How much longer is the landing?",bars([["One EEC",1.15,"× 1.15",C.b],["Boots, ice",1.25,"× 1.25",C.b],["Antiskid",1.4,"× 1.4",C.a],["Green lost",1.5,"× 1.5",C.a],["Flaps 15",2,"× 2",C.o],["Flaps 0",2.2,"× 2.2",C.o],["Blue + green",2.9,"× 2.9",C.r]],2.9,104,228,14,34)+T(200,276,"Compared with a normal flaps 30 landing",{c:C.m}));
-window.ATDG=D;
+window.ATDG=D;window.ATDGH={C,T,Ln,B,Dot,P,S,bars};
 })();

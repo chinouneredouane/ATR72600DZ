@@ -311,6 +311,18 @@ figure.dgm figcaption{text-align:center;color:var(--muted);font-size:13px;margin
 .mbox .hid{color:transparent!important;background:#222c38;border-color:#222c38}.mbox .hid *{visibility:hidden}
 .pool button.cond{border-color:#5a4520;color:#ffd28a}.pool button.ph{border-color:#2b5b80;color:#8fd4ff}
 .card.rev h3 a{color:var(--accent);text-decoration:none}
+.card.fc2{border-color:#2b5b80}.card.fc2 h3{color:#8fd4ff}
+.wbg{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.wbf{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+.wbf input{font:inherit;font-size:16px;padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);width:100%}
+.wbbar{position:relative;height:74px;margin:22px 4px 30px;overflow:visible;border-bottom:3px solid var(--line)}
+.wbbar .pt{position:absolute;bottom:-9px;width:14px;height:14px;border-radius:50%;transform:translateX(-50%)}
+.wbbar .pt span{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);font:700 12px ui-monospace,Menlo,monospace;color:#fff;white-space:nowrap}
+.wbbar .pt:nth-of-type(3) span{bottom:36px}.wbbar .pt:nth-of-type(4) span{bottom:54px}
+.wbbar .tip{position:absolute;top:0;bottom:-3px;border-left:2px dashed var(--red);background:none;border-radius:0;padding:0;margin:0;border-top:0;border-right:0;border-bottom:0}
+.wbbar .tip span{position:absolute;top:-18px;right:4px;font-size:12px;color:var(--red);white-space:nowrap}
+.wbbar i{position:absolute;bottom:-24px;transform:translateX(-50%);font-style:normal;font-size:12px;color:var(--muted);white-space:nowrap}
+:root{--b:#6cb8ff}
 @media print{.top,#nav,.bottom,.notice,.btnRow,.crumbs,footer{display:none!important}.wrap{display:block}body,main{background:#fff;color:#000}.card{border:1px solid #999;background:#fff;break-inside:avoid}.card *,b{color:#000!important}}
 </style>
 </head>
@@ -331,6 +343,7 @@ figure.dgm figcaption{text-align:center;color:var(--muted);font-size:13px;margin
 <script src="files.js"></script>
 <script src="app.js"></script>
 <script src="diagrams.js"></script>
+<script src="diagrams2.js"></script>
 <script src="data/failures.js"></script>
 <script src="data/memory.js"></script>
 <script src="data/ch01.js"></script>
@@ -352,6 +365,10 @@ figure.dgm figcaption{text-align:center;color:var(--muted);font-size:13px;margin
 <script src="data/ch17.js"></script>
 <script src="data/ch18.js"></script>
 <script src="data/ch19.js"></script>
+<script src="data/ch20.js"></script>
+<script src="data/ch21.js"></script>
+<script src="data/ch22.js"></script>
+<script src="data/fcom.js"></script>
 <script>AT.start();</script>
 </body>
 </html>

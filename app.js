@@ -9,9 +9,9 @@ const strip=s=>String(s).replace(/<[^>]+>/g,"");
 const CH=[];const PLUS={};let FAIL=[],MEM=[];
 const PASS=0.75;
 const GROUPS=[
- ["Aircraft",[1,2,19]],
+ ["Aircraft",[1,2,19,21]],
  ["Systems",[3,4,5,6,7,8,9,10,11,12,13,14]],
- ["Operations",[15,16,17,18]]
+ ["Operations",[15,16,17,18,22,20]]
 ];
 /* progress: {n:{best:0..1, tries:k}} kept on this device */
 let P={};try{P=JSON.parse(localStorage.getItem("atr72prog")||"{}")}catch(e){}
@@ -25,7 +25,7 @@ window.AT={
  plus(n,o){(PLUS[n]=PLUS[n]||[]).push(o)},
  start(){
   CH.sort((a,b)=>a.n-b.n);
-  CH.forEach(c=>(PLUS[c.n]||[]).forEach(o=>{if(o.sections)c.sections=c.sections.concat(o.sections);if(o.keys)c.keys=c.keys.concat(o.keys);if(o.quiz)c.quiz=c.quiz.concat(o.quiz)}));
+  CH.forEach(c=>(PLUS[c.n]||[]).forEach(o=>{if(o.sections){o.sections.forEach(x=>x.x=1);c.sections=o.first?o.sections.concat(c.sections):c.sections.concat(o.sections)}if(o.keys)c.keys=c.keys.concat(o.keys);if(o.quiz)c.quiz=c.quiz.concat(o.quiz)}));
   buildNav();progress();
   window.addEventListener("hashchange",route);
   cleanup();route();
@@ -42,6 +42,7 @@ function buildNav(){
  h+=`<div class="navSec">Train</div>
  <a class="navItem" href="#fail" data-r="fail"><span class="navNum">⚡</span><span>Failures<small>${FAIL.length} cases in plain words</small></span></a>
  <a class="navItem" href="#mem" data-r="mem"><span class="navNum">🧠</span><span>Memory drills<small>Recall, then put in order</small></span></a>
+ <a class="navItem" href="#wb" data-r="wb"><span class="navNum">⚖</span><span>Loading trainer<small>Weight and CG practice</small></span></a>
  <a class="navItem" href="#rev" data-r="rev"><span class="navNum">★</span><span>Revision sheet<small>Every key point on one page</small></span></a>`;
  GROUPS.forEach(([g,ns])=>{h+=`<div class="navSec">${g}</div>`;ns.forEach(n=>{const c=byN(n);if(!c)return;
   h+=`<a class="navItem${done(n)?" done":""}" href="#ch-${n}" data-r="ch-${n}"><span class="navNum">${String(n).padStart(2,"0")}</span><span>${esc(c.t)}<small>${esc(c.ata)}</small></span></a>`})});
@@ -67,6 +68,7 @@ function route(){
  else if(h==="mem")memList();
  else if((m=/^mem-(\d+)(?:-(order))?$/.exec(h)))memDrill(+m[1],m[2]);
  else if(h==="rev")revision();
+ else if(h==="wb")wbTrainer();
  else if(h==="about")about();
  else if(h==="offline")offlinePage();
  else if(h.startsWith("search-"))search(h.slice(7));
@@ -92,7 +94,12 @@ function chapter(n){
  const c=byN(n);if(!c)return home();
  let h=crumbs([["Home","home"],[`Chapter ${n}`]])+`<div class="ata">CHAPTER ${n} · ${esc(c.ata)}</div><h2>${esc(c.t)}</h2><div class="lead">${c.lead}</div>`;
  const dg=window.ATDG&&ATDG[n];if(dg)h+=`<figure class="dgm">${dg.s}<figcaption>${esc(dg.t)}</figcaption></figure>`;
- c.sections.forEach(s=>{h+=`<div class="card"><h3>${esc(s.h)}</h3>${(s.p||[]).map(p=>`<p>${p}</p>`).join("")}${s.b?`<ul>${s.b.map(b=>`<li>${b}</li>`).join("")}</ul>`:""}</div>`});
+ const ex=(window.ATDG2&&ATDG2[n])||[],used=new Set();
+ const fig=d=>`<figure class="dgm">${d.s}<figcaption>${esc(d.t)}</figcaption></figure>`;
+ c.sections.forEach(s=>{h+=`<div class="card${s.x?" fc2":""}"><h3>${esc(s.h)}</h3>${(s.p||[]).map(p=>`<p>${p}</p>`).join("")}${s.b?`<ul>${s.b.map(b=>`<li>${b}</li>`).join("")}</ul>`:""}</div>`;
+  if(s.d!=null&&ex[s.d]&&!used.has(s.d)){used.add(s.d);h+=fig(ex[s.d])}});
+ ex.forEach((d,i)=>{if(!used.has(i))h+=fig(d)});
+ if(n===21)h+=`<div class="btnRow"><a class="btn" href="#wb">⚖ Open the loading trainer</a></div>`;
  h+=`<div class="keybox"><div class="kbh">🔑 Key to keep</div><ul>${c.keys.map(k=>`<li>${k}</li>`).join("")}</ul></div>`;
  const fl=FAIL.filter(f=>f.c===n);
  if(fl.length)h+=`<h3 class="qh">Failures in this chapter · ${fl.length}</h3><div class="flist">${fl.map(fRow).join("")}</div>`;
@@ -147,8 +154,8 @@ function search(term){
 function about(){
  $("#main").innerHTML=crumbs([["Home","home"],["About"]])+`<h2>About ATR 72-600 STATION</h2>
  <div class="card"><h3>What it is</h3><p>A self-study companion for the ATR 72-600 type-rating ground course, built on the same base as Q400 STATION: ${CH.length} summarized chapters with diagrams, ${FAIL.length} failure cards, ${MEM.length} memory drills, a revision sheet, chapter checks and a final exam.</p></div>
- <div class="card"><h3>Source documents</h3><ul><li>AFM ATR 72-600, Rev. 79, 08 OCT 2025 (EASA, kg)</li><li>QRH ATR 72-600, Rev. 82, 17 DEC 2025, MSN 1223, 1258 and 1266</li><li>SOP ATR 72-600, Edition 03, Revision 00, October 2025 (Air Algérie)</li><li>CCOM ATR 72-600, Rev. 6, 14 APR 2025</li></ul><p>Everything in this app is written in our own words, and every diagram is drawn for this course. It contains <b>no manual pages and no copied checklists</b>, so no password is needed. The manuals themselves belong to ATR and Air Algérie: read the approved versions through your company.</p><p>Failure cards and memory drills explain the idea of each procedure. On the aircraft, always read the procedure from the current QRH.</p></div>
- <div class="card"><h3>Not included yet</h3><ul><li><b>FCOM</b>: the system chapters cover limits, controls and failures, but not full system descriptions.</li><li><b>MEL</b>: no dispatch guide.</li><li><b>Weight and Balance Manual</b>: no loadsheet trainer.</li></ul></div>
+ <div class="card"><h3>Source documents</h3><ul><li>FCOM ATR 72-600, Rev. 82, 02 JUN 2026 (fleet MSN 1223, 1258, 1266, 1757)</li><li>AFM ATR 72-600, Rev. 82, 02 JUN 2026 (EASA, kg)</li><li>QRH ATR 72-600, Rev. 82, 17 DEC 2025</li><li>FCTM ATR 72-600, September 2025, standards 3 and 4</li><li>MEL ATR 72-600 Air Algérie, Rev. 17.0, 15 JUN 2025</li><li>Weight and Balance Manual, Rev. 14, 11 JUN 2026</li><li>SOP ATR 72-600, Edition 03, Revision 00, October 2025 (Air Algérie)</li><li>CCOM ATR 72-600, Rev. 7.1, 01 JUN 2026</li></ul><p>Everything in this app is written in our own words, and every diagram is drawn for this course. It contains <b>no manual pages and no copied checklists</b>, so no password is needed. The manuals themselves belong to ATR and Air Algérie: read the approved versions through your company.</p><p>Failure cards and memory drills explain the idea of each procedure. On the aircraft, always read the procedure from the current QRH.</p></div>
+ <div class="card"><h3>Checked against the 2026 documents</h3><p>The limits in the course were compared with AFM rev 82. The FCOM, FCTM, MEL and WBM added system descriptions, 23 schematics and three chapters (MEL, weight and balance, flying technique). The descent planning point in chapter 17 was corrected to follow the FCTM.</p></div>
  <div class="card"><h3>Disclaimer</h3><p><b>For training only. Not for operational use.</b> If anything differs, the current approved AFM, FCOM, QRH, MEL and company manuals take precedence.</p></div>
  <div class="card"><h3>Install and offline use</h3><ul><li>iPhone/iPad: open in Safari → Share → Add to Home Screen.</li><li>Android/Chrome: menu → Install app.</li><li>Use <a href="#offline">Save offline</a>; once the badge shows <b>✓ Offline ready</b>, everything works without a connection.</li><li>Your progress is stored only on this device.</li></ul><div class="btnRow"><button class="btn ghost" id="reset">Reset my progress</button></div></div>`+foot();
  $("#reset").onclick=()=>{if(confirm("Reset all chapter progress and drill scores on this device?")){P={};save();MS={};msave();progress();buildNav();about()}};
@@ -232,6 +239,44 @@ function memDrill(i,mode){
      $("#res").innerHTML=`<div class="score" style="color:${err?"var(--amber)":"var(--green)"}">${err?err+" mistake"+(err>1?"s":"")+" — try again until it is clean":"Perfect, no mistake ✓"}</div><div class="btnRow"><button class="btn" id="again">Again</button></div>`;$("#again").onclick=()=>memDrill(i,"order")}}
    else{err++;b.classList.add("no");setTimeout(()=>b.classList.remove("no"),500)}});
  }
+}
+
+/* ---------- loading trainer (weight and balance practice) ---------- */
+const WB={rows:[8.494,9.282,10.069,10.857,11.644,12.431,13.219,14.006,14.794,15.581,16.368,17.156,17.943,18.731,19.518,20.305,21.067],seats:[4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,2],
+ cargo:[["Left forward",6.395,432],["Right forward",6.697,480],["Rear (forward part)",23.246,302],["Rear (aft part)",24.31,442]],
+ v:{oew:13400,oecg:24,pm:84,z:[20,24,12],c:[200,250,150,150],fuel:2200,trip:1100}};
+try{Object.assign(WB.v,JSON.parse(localStorage.getItem("atr72wb")||"{}"))}catch(e){}
+const zones=[[0,6,"Rows 1–6"],[6,12,"Rows 7–12"],[12,17,"Rows 13–17"]].map(([a,b,t])=>{const n=WB.seats.slice(a,b).reduce((x,y)=>x+y,0);const arm=WB.rows.slice(a,b).reduce((m,r,i)=>m+r*WB.seats[a+i],0)/n;return {t,n,arm}});
+const mac=arm=>(arm-13.604)/2.303*100, armOf=p=>13.604+p/100*2.303, idx=(w,arm)=>w*(arm-14.18)/150;
+function wbTrainer(){
+ const v=WB.v;
+ let h=crumbs([["Home","home"],["Chapter 21","ch-21"],["Loading trainer"]])+`<h2>Loading trainer</h2><p style="color:var(--muted)">Practise the weight chain and see how each load moves the centre of gravity. Seat rows and cargo arms are from the WBM layout of 7T-VUT, VUV and VUW. <b>The empty weight and its CG below are examples</b>: use the real values from your aircraft's weighing report.</p>`;
+ const num=(id,val,lab,max,step)=>`<label class="wbf"><span>${lab}</span><input type="number" inputmode="decimal" id="${id}" value="${val}" min="0" ${max?`max="${max}"`:""} step="${step||1}"></label>`;
+ h+=`<div class="card"><h3>Aircraft</h3><div class="wbg">${num("oew",v.oew,"Operating empty weight (kg)")}${num("oecg",v.oecg,"Its CG (% MAC)",60,0.1)}${num("pm",v.pm,"Mass per passenger (kg)",150)}</div></div>`;
+ h+=`<div class="card"><h3>Passengers</h3><div class="wbg">${zones.map((z,i)=>num("z"+i,v.z[i],`${z.t} (max ${z.n})`,z.n)).join("")}</div></div>`;
+ h+=`<div class="card"><h3>Cargo and bags</h3><div class="wbg">${WB.cargo.map((c,i)=>num("c"+i,v.c[i],`${c[0]} (max ${c[2]} kg)`,c[2])).join("")}</div></div>`;
+ h+=`<div class="card"><h3>Fuel</h3><div class="wbg">${num("fuel",v.fuel,"Take-off fuel (kg)",5000)}${num("trip",v.trip,"Trip fuel (kg)",5000)}</div></div>`;
+ h+=`<div id="wbOut"></div><div class="notice">Training tool only. It does not replace the company loadsheet. Check the result against the <b>operational</b> CG envelope of your loadsheet, not against this page.</div>`+foot();
+ $("#main").innerHTML=h;
+ const calc=()=>{
+  const g=id=>Math.max(0,+($("#"+id).value)||0);
+  v.oew=g("oew");v.oecg=g("oecg");v.pm=g("pm");v.z=zones.map((_,i)=>g("z"+i));v.c=WB.cargo.map((_,i)=>g("c"+i));v.fuel=g("fuel");v.trip=g("trip");
+  try{localStorage.setItem("atr72wb",JSON.stringify(v))}catch(e){}
+  let w=v.oew,m=v.oew*armOf(v.oecg);const warn=[];
+  zones.forEach((z,i)=>{const k=v.z[i]*v.pm;w+=k;m+=k*z.arm;if(v.z[i]>z.n)warn.push(`${z.t}: only ${z.n} seats.`)});
+  WB.cargo.forEach((c,i)=>{w+=v.c[i];m+=v.c[i]*c[1];if(v.c[i]>c[2])warn.push(`${c[0]} cargo above its ${c[2]} kg limit.`)});
+  const zfw=w,zarm=m/w,tow=w+v.fuel,tarm=(m+v.fuel*14.43)/tow,lw=tow-v.trip,larm=(m+(v.fuel-v.trip)*14.43)/lw;
+  if(v.c[0]+v.c[1]<v.c[2]+v.c[3])warn.push("Forward cargo is lighter than rear cargo: the WBM recommends at least equal during loading, and the tail prop in place.");
+  if(v.trip>v.fuel)warn.push("Trip fuel is more than take-off fuel.");
+  const row=(t,wt,lim,arm)=>{const ok=wt<=lim,p=mac(arm);return `<div class="stat"><span>${t}</span><b style="color:${ok?"var(--green)":"var(--red)"}">${Math.round(wt).toLocaleString("en")} kg ${ok?"≤":">"} ${lim.toLocaleString("en")}</b></div><div class="stat"><span>CG at ${t.split(" ")[0]}</span><b>${p.toFixed(1)} % MAC · index ${idx(wt,arm).toFixed(1)}</b></div>`};
+  const pts=[["ZFW",mac(zarm),"var(--b)"],["TOW",mac(tarm),"var(--accent)"],["LW",mac(larm),"var(--green)"]];
+  const X=p=>Math.max(0,Math.min(100,(p+5)/65*100));
+  let o=`<div class="card"><h3>Result</h3>${row("ZFW (zero fuel)",zfw,21000,zarm)}${row("TOW (take-off)",tow,23000,tarm)}${row("LW (landing)",lw,22350,larm)}`;
+  o+=`<div class="wbbar"><div class="tip" style="left:${X(54)}%"><span>tip-up 54 %</span></div>${pts.map(([t,p,c])=>`<div class="pt" style="left:${X(p)}%;background:${c}"><span>${t}</span></div>`).join("")}<i style="left:${X(0)}%">0</i><i style="left:${X(25)}%">25</i><i style="left:${X(50)}%">50</i></div>`;
+  o+=`<p style="color:var(--muted);font-size:13px;margin:6px 0 0">Fuel sits near 36 % MAC, so take-off and landing CG stay close to the zero fuel CG.</p></div>`;
+  if(warn.length)o+=`<div class="nogo">${warn.map(esc).join("<br>")}</div>`;
+  $("#wbOut").innerHTML=o};
+ document.querySelectorAll("#main input").forEach(i=>i.addEventListener("input",calc));calc();
 }
 
 /* ---------- revision ---------- */
