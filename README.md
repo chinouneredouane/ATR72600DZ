@@ -11,7 +11,7 @@ Offline study app for the ATR 72-600 type rating. No password, nothing to unlock
 - **Loading trainer**: practise the weight chain and the CG in % MAC.
 - **Revision sheet**: every key point on one page, printable.
 
-Written from: FCOM and AFM rev 82 (June 2026), QRH rev 82, FCTM September 2025, MEL rev 17.0, WBM rev 14, SOP edition 03 and CCOM rev 7.1. Fleet: 7T-VUT, 7T-VUV, 7T-VUW and 7T-VUA.
+Written from: FCOM and AFM rev 82 (June 2026), QRH rev 82, FCTM September 2025, MEL rev 17.0, WBM rev 14, SOP edition 03 and CCOM rev 7.1.
 
 Everything is written in our own words and every diagram is drawn for this course. The app contains no manual pages and no copied checklists. On the aircraft, always use the current approved AFM, FCOM, QRH, MEL and company manuals.
 

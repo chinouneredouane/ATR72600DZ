@@ -1,4 +1,4 @@
-AT.ch({n:22,id:"technique",ata:"FCTM",t:"Flying technique",ref:"FCTM ATR 72-600, September 2025, standard 3 (7T-VUT, VUV, VUW) and standard 4 (7T-VUA)",qrh:[],cp:[],find:"approach speed",
+AT.ch({n:22,id:"technique",ata:"FCTM",t:"Flying technique",ref:"FCTM ATR 72-600, September 2025, standards 3 and 4",qrh:[],cp:[],find:"approach speed",
 lead:"The SOP tells you what to do; the FCTM tells you how to fly it well. This chapter summarizes the handling advice: approach speed, energy, crosswind, bounce, rudder, stall and incapacitation.",
 sections:[
 {h:"Approach speed",d:0,b:["<b>VAPP = VmHB + wind factor</b>, or VMCL if higher.","Wind factor = the higher of <b>one third of the headwind</b> or the <b>full gust</b>, and never more than <b>15 kt</b>.","Example: wind 18 kt gusting 30. One third of the headwind part may be small; the gust is 30 − 18 = 12 kt, so add 12 kt.","Do not add more for crosswind. Extra speed means a longer flare, more risk of landing nosewheel first and a longer landing."]},

@@ -231,8 +231,8 @@ AT.fctm([
 "PM: passenger oxygen, seat belts, 7700, PA \"EMERGENCY DESCENT, REMAIN SEATED\", MAYDAY and confirm the safe altitude; set it.",
 "Passing FL100: masks off, oxygen boxes closed, then cabin report and situation assessment."]},
 /* ---------- Differences ---------- */
-{id:"diff",g:"Crew and method",t:"Where your fleet and SOP differ",r:"FCTM std 3 / std 4",c:1,b:[
-"7T-VUT, VUV and VUW use the <b>standard 3</b> FCTM. 7T-VUA uses <b>standard 4</b>: it adds the vertical situation display (VSD) to the checks and briefings, and FMS bearings on the displays.",
+{id:"diff",g:"Crew and method",t:"Standard 3, standard 4 and the SOP",r:"FCTM std 3 / std 4",c:1,b:[
+"Standard 3 aircraft use the <b>standard 3</b> FCTM. Standard 4 aircraft use the <b>standard 4</b> FCTM: it adds the vertical situation display (VSD) to the checks and briefings, and FMS bearings on the displays.",
 "Where the FCTM and your company SOP differ, <b>the SOP applies</b>. Examples: who does the external inspection, and the stabilization heights.",
 "The FCTM is a training manual. On the aircraft, the AFM, QRH and FCOM are the references."]}
 ]);

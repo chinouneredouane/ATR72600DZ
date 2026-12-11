@@ -6,13 +6,12 @@ const X={};const add=(n,d)=>(X[n]=X[n]||[]).push(d);
 const lg=(items,y,x0)=>items.map(([c,t,d],i)=>{const x=(x0||14)+i*(372/items.length);return (d?`<line x1="${x}" y1="${y-4}" x2="${x+16}" y2="${y-4}" stroke="${c}" stroke-width="3" stroke-dasharray="${d}"/>`:`<rect x="${x}" y="${y-10}" width="14" height="12" rx="3" fill="${c}"/>`)+T(x+21,y,t,{a:"start",s:13})}).join("");
 const arrowR=(x1,y,x2,c)=>Ln(x1,y,x2,y,c||C.m,2,0,1);
 
-/* 1 · fleet */
-add(1,S(262,"Your four aircraft",(()=>{let s="";
- [["7T-VUT","MSN 1223"],["7T-VUV","MSN 1258"],["7T-VUW","MSN 1266"]].forEach(([r,m],i)=>{s+=B(14+i*126,12,120,52,[r,m],C.b,{c:C.b})});
- s+=B(14,76,372,54,["Standard 3 avionics · PW127M engines","66 passenger seats · two outflow valves"],C.b,{b:0,s:13.5});
- s+=B(14,148,372,52,["7T-VUA","MSN 1757 · the newest"],C.o,{c:C.o});
- s+=B(14,206,372,48,["Standard 4 · PW127XT-M · 72 seats","new air system (IASC, one outflow valve) · 20 kt tailwind option"],C.o,{b:0,s:13});
- return s})()));
+/* 1 · standards */
+add(1,S(262,"Two aircraft standards",(()=>{let s="";
+ s+=B(14,10,180,40,"Standard 3",C.b,{c:C.b})+B(206,10,180,40,"Standard 4",C.o,{c:C.o});
+ [["PW127M","PW127XT-M"],["66 seats","72 seats"],["two outflow valves","IASC, one outflow valve"],["no VSD","vertical situation display"],["tailwind T/O 15 kt","20 kt option (AFM)"]].forEach(([l,r],i)=>{const y=60+i*38;
+  s+=B(14,y,180,32,l,C.b,{b:0,s:13,k:1.2})+B(206,y,180,32,r,C.o,{b:0,s:13,k:1.2})});
+ s+=T(200,256,"Same type rating · check the effectivity line",{s:13,c:C.m});return s})()));
 
 /* 3 · bleed path, ΔP */
 add(3,S(300,"From compressor to pack",(()=>{let s="";
