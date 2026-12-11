@@ -5,6 +5,7 @@ self.ATFILES = [
   "./app.js",
   "./diagrams.js",
   "./diagrams2.js",
+  "./diagrams3.js",
   "./data/failures.js",
   "./data/memory.js",
   "./files.js",
@@ -34,5 +35,6 @@ self.ATFILES = [
   "./data/ch20.js",
   "./data/ch21.js",
   "./data/ch22.js",
-  "./data/fcom.js"
+  "./data/fcom.js",
+  "./data/fctm.js"
 ];

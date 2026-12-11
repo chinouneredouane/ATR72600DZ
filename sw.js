@@ -1,7 +1,7 @@
 // ATR 72-600 STATION — offline service worker.
 // Only caches named "atr72-…" are removed, so other apps on the same site (Q400 STATION) keep theirs.
 // Bump VERSION whenever any app file changes so installed copies update.
-const VERSION = "atr72-v6";
+const VERSION = "atr72-v7";
 importScripts("files.js");
 const FILES = self.ATFILES;
 

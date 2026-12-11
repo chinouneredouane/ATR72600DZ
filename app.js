@@ -6,7 +6,7 @@
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 const strip=s=>String(s).replace(/<[^>]+>/g,"");
-const CH=[];const PLUS={};let FAIL=[],MEM=[];
+const CH=[];const PLUS={};let FAIL=[],MEM=[],FCTM=[];
 const PASS=0.75;
 const GROUPS=[
  ["Aircraft",[1,2,19,21]],
@@ -22,6 +22,7 @@ window.AT={
  ch(c){CH.push(c)},
  fail(a){FAIL=a.map((f,i)=>Object.assign({i},f))},
  mem(a){MEM=a.map((m,i)=>Object.assign({i},m))},
+ fctm(a){FCTM=a},
  plus(n,o){(PLUS[n]=PLUS[n]||[]).push(o)},
  start(){
   CH.sort((a,b)=>a.n-b.n);
@@ -41,6 +42,7 @@ function buildNav(){
  h+=`<a class="navItem" href="#home" data-r="home"><span class="navNum">⌂</span><span>Home</span></a>`;
  h+=`<div class="navSec">Train</div>
  <a class="navItem" href="#fail" data-r="fail"><span class="navNum">⚡</span><span>Failures<small>${FAIL.length} cases in plain words</small></span></a>
+ <a class="navItem" href="#fctm" data-r="fctm"><span class="navNum">✈</span><span>FCTM guide<small>${FCTM.length} technique topics</small></span></a>
  <a class="navItem" href="#mem" data-r="mem"><span class="navNum">🧠</span><span>Memory drills<small>Recall, then put in order</small></span></a>
  <a class="navItem" href="#wb" data-r="wb"><span class="navNum">⚖</span><span>Loading trainer<small>Weight and CG practice</small></span></a>
  <a class="navItem" href="#rev" data-r="rev"><span class="navNum">★</span><span>Revision sheet<small>Every key point on one page</small></span></a>`;
@@ -58,7 +60,7 @@ function progress(){const d=CH.filter(c=>done(c.n)).length;$("#progBar").style.w
 function route(){
  const h=decodeURIComponent(location.hash.slice(1)||"home");toggleNav(false);
  let m;document.onkeydown=null;
- const sec=/^fail/.test(h)?"fail":/^mem/.test(h)?"mem":h==="rev"?"rev":h==="exam"?"exam":h==="offline"?"offline":"course";
+ const sec=/^fctm/.test(h)?"fctm":/^fail/.test(h)?"fail":/^mem/.test(h)?"mem":h==="rev"?"rev":h==="exam"?"exam":h==="offline"?"offline":"course";
  document.querySelectorAll("[data-tab]").forEach(t=>t.classList.toggle("on",t.dataset.tab===sec));
  if((m=/^ch-(\d+)$/.exec(h)))chapter(+m[1]);
  else if((m=/^quiz-(\d+)$/.exec(h)))quiz(+m[1]);
@@ -69,20 +71,22 @@ function route(){
  else if((m=/^mem-(\d+)(?:-(order))?$/.exec(h)))memDrill(+m[1],m[2]);
  else if(h==="rev")revision();
  else if(h==="wb")wbTrainer();
+ else if(h==="fctm")fctmList();
+ else if(h.startsWith("fctm-"))fctmTopic(h.slice(5));
  else if(h==="about")about();
  else if(h==="offline")offlinePage();
  else if(h.startsWith("search-"))search(h.slice(7));
  else home();
- markNav(h.startsWith("quiz-")?"ch-"+h.slice(5):/^fail/.test(h)?"fail":/^mem/.test(h)?"mem":h);window.scrollTo(0,0);
+ markNav(h.startsWith("quiz-")?"ch-"+h.slice(5):/^fail/.test(h)?"fail":/^mem/.test(h)?"mem":/^fctm/.test(h)?"fctm":h);window.scrollTo(0,0);
 }
 function crumbs(parts){return `<div class="crumbs">${parts.map(p=>p[1]?`<a href="#${p[1]}">${esc(p[0])}</a>`:`<span>${esc(p[0])}</span>`).join("<i>›</i>")}</div>`}
 const NOTICE=`<div class="notice">Training summaries in our own words, not for operational use. They do not replace a checklist: figures may not match another aircraft or a later revision. Always use the current approved AFM, FCOM, QRH, MEL and company manuals.</div>`;
 
 function home(){
  const d=CH.filter(c=>done(c.n)).length;
- let h=`<div class="quick top4"><a href="#fail" class="qa qrhq"><span>⚡</span><b>Failures</b><small>What it means, what you do</small></a><a href="#mem" class="qa"><span>🧠</span><b>Memory drills</b><small>Recall and put in order</small></a><a href="#rev" class="qa"><span>★</span><b>Revision sheet</b><small>All key points</small></a><a href="#exam" class="qa"><span>✎</span><b>Final exam</b><small>40 random questions</small></a></div>
+ let h=`<div class="quick top4"><a href="#fail" class="qa qrhq"><span>⚡</span><b>Failures</b><small>What it means, what you do</small></a><a href="#mem" class="qa"><span>🧠</span><b>Memory drills</b><small>Recall and put in order</small></a><a href="#fctm" class="qa"><span>✈</span><b>FCTM guide</b><small>How to fly it well</small></a><a href="#exam" class="qa"><span>✎</span><b>Final exam</b><small>40 random questions</small></a></div>
  <div class="hero"><div class="ata">ATR 72-600 · TYPE RATING GROUND COURSE</div><h2>ATR 72-600 STATION</h2>
- <p style="margin:6px 0 0;color:#c9d4df">${CH.length} chapters on the aircraft, its systems and the SOP, each with a diagram, plus ${FAIL.length} failure cases and ${MEM.length} memory drills. Read the summary, learn the <b>key to keep</b> points, then pass each chapter check (${PASS*100}%). Progress is saved on this device and everything works offline once loaded.</p>
+ <p style="margin:6px 0 0;color:#c9d4df">${CH.length} chapters on the aircraft, its systems and the SOP, each with a diagram, plus ${FAIL.length} failure cases, ${MEM.length} memory drills and an FCTM guide of ${FCTM.length} topics. Read the summary, learn the <b>key to keep</b> points, then pass each chapter check (${PASS*100}%). Progress is saved on this device and everything works offline once loaded.</p>
  <div class="stats"><div><b>${CH.length}</b>chapters</div><div><b>${CH.reduce((a,c)=>a+c.quiz.length,0)}</b>check questions</div><div><b>${d}</b>passed</div></div>
  <div class="btnRow"><a class="btn" href="#ch-${(CH.find(c=>!done(c.n))||CH[0]).n}">${d?"Continue":"Start"} →</a><a class="btn ghost" href="#exam">Final exam</a><a class="btn ghost" href="#offline">⇣ Save offline</a></div></div>`;
  GROUPS.forEach(([g,ns])=>{h+=`<h3 style="margin:26px 0 0;color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.8px">${g}</h3><div class="grid">`;
@@ -101,6 +105,8 @@ function chapter(n){
  ex.forEach((d,i)=>{if(!used.has(i))h+=fig(d)});
  if(n===21)h+=`<div class="btnRow"><a class="btn" href="#wb">⚖ Open the loading trainer</a></div>`;
  h+=`<div class="keybox"><div class="kbh">🔑 Key to keep</div><ul>${c.keys.map(k=>`<li>${k}</li>`).join("")}</ul></div>`;
+ const ft=FCTM.filter(t=>t.c===n);
+ if(ft.length)h+=`<h3 class="qh">Flying technique (FCTM) · ${ft.length}</h3><div class="flist">${ft.map(tRow).join("")}</div>`;
  const fl=FAIL.filter(f=>f.c===n);
  if(fl.length)h+=`<h3 class="qh">Failures in this chapter · ${fl.length}</h3><div class="flist">${fl.map(fRow).join("")}</div>`;
  h+=`<div class="ref">Written from: ${esc(c.ref)}</div>`;
@@ -146,15 +152,17 @@ function search(term){
  const mk=s=>esc(s).replace(new RegExp("("+term.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","ig"),"<mark>$1</mark>");
  const fh=FAIL.filter(f=>re.test(strip([f.t,f.w,...f.d,...f.k,f.r].join(" "))));
  const mm=MEM.filter(x=>re.test([x.t,x.y,x.r,...x.s].join(" ")));
+ const th=FCTM.filter(t=>re.test(strip([t.t,t.g,...t.b].join(" "))));
  $("#main").innerHTML=crumbs([["Home","home"],["Search"]])+`<h2>“${esc(term)}”</h2>
  <h3 class="qh">Course · ${hits.length}</h3><div class="card results">${hits.slice(0,60).map(([c,s])=>`<a href="#ch-${c.n}"><span class="ata">Ch ${c.n} · ${esc(c.t)}</span><br>${mk(s)}</a>`).join("")||"No match."}</div>
  <h3 class="qh">Failures · ${fh.length}</h3>${fh.length?`<div class="flist">${fh.map(fRow).join("")}</div>`:`<div class="card results">No match.</div>`}
+ ${th.length?`<h3 class="qh">FCTM guide · ${th.length}</h3><div class="flist">${th.map(tRow).join("")}</div>`:""}
  ${mm.length?`<h3 class="qh">Memory drills · ${mm.length}</h3><div class="flist">${mm.map(mRow).join("")}</div>`:""}`;
 }
 function about(){
  $("#main").innerHTML=crumbs([["Home","home"],["About"]])+`<h2>About ATR 72-600 STATION</h2>
  <div class="card"><h3>What it is</h3><p>A self-study companion for the ATR 72-600 type-rating ground course, built on the same base as Q400 STATION: ${CH.length} summarized chapters with diagrams, ${FAIL.length} failure cards, ${MEM.length} memory drills, a revision sheet, chapter checks and a final exam.</p></div>
- <div class="card"><h3>Source documents</h3><ul><li>FCOM ATR 72-600, Rev. 82, 02 JUN 2026 (fleet MSN 1223, 1258, 1266, 1757)</li><li>AFM ATR 72-600, Rev. 82, 02 JUN 2026 (EASA, kg)</li><li>QRH ATR 72-600, Rev. 82, 17 DEC 2025</li><li>FCTM ATR 72-600, September 2025, standards 3 and 4</li><li>MEL ATR 72-600 Air Algérie, Rev. 17.0, 15 JUN 2025</li><li>Weight and Balance Manual, Rev. 14, 11 JUN 2026</li><li>SOP ATR 72-600, Edition 03, Revision 00, October 2025 (Air Algérie)</li><li>CCOM ATR 72-600, Rev. 7.1, 01 JUN 2026</li></ul><p>Everything in this app is written in our own words, and every diagram is drawn for this course. It contains <b>no manual pages and no copied checklists</b>, so no password is needed. The manuals themselves belong to ATR and Air Algérie: read the approved versions through your company.</p><p>Failure cards and memory drills explain the idea of each procedure. On the aircraft, always read the procedure from the current QRH.</p></div>
+ <div class="card"><h3>Source documents</h3><ul><li>FCOM ATR 72-600, Rev. 82, 02 JUN 2026 (fleet MSN 1223, 1258, 1266, 1757)</li><li>AFM ATR 72-600, Rev. 82, 02 JUN 2026 (EASA, kg)</li><li>QRH ATR 72-600, Rev. 82, 17 DEC 2025</li><li>FCTM ATR 72-600, September 2025, standards 3 and 4 (summarized in the FCTM guide)</li><li>MEL ATR 72-600 Air Algérie, Rev. 17.0, 15 JUN 2025</li><li>Weight and Balance Manual, Rev. 14, 11 JUN 2026</li><li>SOP ATR 72-600, Edition 03, Revision 00, October 2025 (Air Algérie)</li><li>CCOM ATR 72-600, Rev. 7.1, 01 JUN 2026</li></ul><p>Everything in this app is written in our own words, and every diagram is drawn for this course. It contains <b>no manual pages and no copied checklists</b>, so no password is needed. The manuals themselves belong to ATR and Air Algérie: read the approved versions through your company.</p><p>Failure cards and memory drills explain the idea of each procedure. On the aircraft, always read the procedure from the current QRH.</p></div>
  <div class="card"><h3>Checked against the 2026 documents</h3><p>The limits in the course were compared with AFM rev 82. The FCOM, FCTM, MEL and WBM added system descriptions, 23 schematics and three chapters (MEL, weight and balance, flying technique). The descent planning point in chapter 17 was corrected to follow the FCTM.</p></div>
  <div class="card"><h3>Disclaimer</h3><p><b>For training only. Not for operational use.</b> If anything differs, the current approved AFM, FCOM, QRH, MEL and company manuals take precedence.</p></div>
  <div class="card"><h3>Install and offline use</h3><ul><li>iPhone/iPad: open in Safari → Share → Add to Home Screen.</li><li>Android/Chrome: menu → Install app.</li><li>Use <a href="#offline">Save offline</a>; once the badge shows <b>✓ Offline ready</b>, everything works without a connection.</li><li>Your progress is stored only on this device.</li></ul><div class="btnRow"><button class="btn ghost" id="reset">Reset my progress</button></div></div>`+foot();
@@ -277,6 +285,29 @@ function wbTrainer(){
   if(warn.length)o+=`<div class="nogo">${warn.map(esc).join("<br>")}</div>`;
   $("#wbOut").innerHTML=o};
  document.querySelectorAll("#main input").forEach(i=>i.addEventListener("input",calc));calc();
+}
+
+/* ---------- FCTM guide ---------- */
+const FG=["Crew and method","Policies","Flight phases","Abnormal handling","Emergency handling"];
+function tRow(t){return `<a class="fRow t" href="#fctm-${t.id}"><span class="lv f">FCTM</span><span class="ft">${esc(t.t)}</span><span class="fs">${esc(t.r)}</span></a>`}
+function fctmFig(d){if(!d)return "";let x=null;const [k,v]=d.split(":");
+ if(k==="f")x=window.ATDG3&&ATDG3[v];else if(k==="m")x=window.ATDG&&ATDG[v];else if(k==="x"){const [a,b]=v.split(".");x=window.ATDG2&&ATDG2[a]&&ATDG2[a][b]}
+ return x?`<figure class="dgm">${x.s}<figcaption>${esc(x.t)}</figcaption></figure>`:""}
+function fctmList(){
+ let h=crumbs([["Home","home"],["FCTM guide"]])+`<h2>FCTM guide</h2><p style="color:var(--muted)">The ATR Flight Crew Training Manual (September 2025) explains <b>how</b> to fly the procedures well. Here it is summarized topic by topic, in our own words, with schematics. Where the FCTM and your company SOP differ, <b>the SOP applies</b>.</p>`;
+ h+=`<div class="seg">${FG.map(g=>`<a class="chipb" href="#fctm" onclick="document.getElementById('g${FG.indexOf(g)}').scrollIntoView({behavior:'smooth'});return false">${g}</a>`).join("")}</div>`;
+ FG.forEach((g,i)=>{const l=FCTM.filter(t=>t.g===g);if(l.length)h+=`<h3 class="qh" id="g${i}">${g} · ${l.length}</h3><div class="flist">${l.map(tRow).join("")}</div>`});
+ $("#main").innerHTML=h+NOTICE+foot();
+}
+function fctmTopic(id){
+ const t=FCTM.find(x=>x.id===id);if(!t)return fctmList();
+ const same=FCTM.filter(x=>x.g===t.g),k=same.indexOf(t),prev=same[k-1],next=same[k+1],ch=byN(t.c);
+ let h=crumbs([["Home","home"],["FCTM guide","fctm"],[t.g]])+`<div class="ata">FCTM ${esc(t.r)} · ${esc(t.g.toUpperCase())}</div><h2>${esc(t.t)}</h2>`;
+ h+=fctmFig(t.d);
+ h+=`<div class="card"><ul>${t.b.map(b=>`<li>${b}</li>`).join("")}</ul></div>`;
+ if(ch)h+=`<div class="btnRow"><a class="btn ghost" href="#ch-${ch.n}">📖 Chapter ${ch.n}: ${esc(ch.t)}</a></div>`;
+ h+=`<div class="pager">${prev?`<a class="btn ghost" href="#fctm-${prev.id}">‹ ${esc(prev.t)}</a>`:"<span></span>"}${next?`<a class="btn ghost" href="#fctm-${next.id}">${esc(next.t)} ›</a>`:`<a class="btn ghost" href="#fctm">All topics</a>`}</div>`;
+ $("#main").innerHTML=h+NOTICE+foot();
 }
 
 /* ---------- revision ---------- */

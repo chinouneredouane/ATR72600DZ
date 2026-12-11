@@ -6,6 +6,7 @@ Offline study app for the ATR 72-600 type rating. No password, nothing to unlock
 
 - **Course**: 22 summarized chapters with 42 original schematics, 169 check questions, and a final exam of 40 random questions (pass mark 75 %). New in v6: system descriptions from the FCOM, and chapters on the MEL, weight and balance, and flying technique (FCTM).
 - **Failures**: 67 cards. Each one gives what the failure means, what you do and what it costs you, with a *Test me* mode.
+- **FCTM guide**: the Flight Crew Training Manual (September 2025) summarized in 42 topics, from crew method to emergency handling, with 10 schematics. Where it differs from the company SOP, the SOP applies.
 - **Memory drills**: 20 drills, *Recall* and *Put in order*.
 - **Loading trainer**: practise the weight chain and the CG in % MAC.
 - **Revision sheet**: every key point on one page, printable.
@@ -22,7 +23,7 @@ On a PC without internet, open `index.html` from this folder with Chrome or Edge
 
 ## Edit the content
 - Chapters: one file per chapter in `data/`. In a question, `a` is the position of the right answer, starting at 0.
-- Failure cards: `data/failures.js`. Memory drills: `data/memory.js`. Diagrams: `diagrams.js` and `diagrams2.js`. FCOM system sections: `data/fcom.js`.
+- Failure cards: `data/failures.js`. Memory drills: `data/memory.js`. Diagrams: `diagrams.js` and `diagrams2.js`. FCOM system sections: `data/fcom.js`. FCTM guide: `data/fctm.js` and `diagrams3.js`.
 - After any change, increase `VERSION` in `sw.js` so installed copies update.
 
 For training only. Not for operational use.

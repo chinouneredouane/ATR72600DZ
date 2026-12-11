@@ -311,6 +311,7 @@ figure.dgm figcaption{text-align:center;color:var(--muted);font-size:13px;margin
 .mbox .hid{color:transparent!important;background:#222c38;border-color:#222c38}.mbox .hid *{visibility:hidden}
 .pool button.cond{border-color:#5a4520;color:#ffd28a}.pool button.ph{border-color:#2b5b80;color:#8fd4ff}
 .card.rev h3 a{color:var(--accent);text-decoration:none}
+.fRow.t{border-left-color:#8fd4ff}.lv.f{background:#14304a;color:#8fd4ff}
 .card.fc2{border-color:#2b5b80}.card.fc2 h3{color:#8fd4ff}
 .wbg{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
 .wbf{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
@@ -331,7 +332,7 @@ figure.dgm figcaption{text-align:center;color:var(--muted);font-size:13px;margin
   <button class="menuBtn" id="menuBtn" aria-label="Open chapters">☰</button>
   <h1><span>ATR 72-600</span> STATION <small>Domestic Airlines · Type Rating Ground Course</small></h1>
   <div class="prog" title="Chapters completed"><div class="bar"><i id="progBar"></i></div><span id="progTxt">0/19</span></div>
-  <nav class="tabs" aria-label="Sections"><a data-tab="course" href="#home">📖 Course</a><a data-tab="fail" href="#fail">⚡ Failures</a><a data-tab="mem" href="#mem">🧠 Memory</a><a data-tab="rev" href="#rev">★ Revision</a><a data-tab="exam" href="#exam">✎ Exam</a></nav>
+  <nav class="tabs" aria-label="Sections"><a data-tab="course" href="#home">📖 Course</a><a data-tab="fail" href="#fail">⚡ Failures</a><a data-tab="fctm" href="#fctm">✈ FCTM</a><a data-tab="mem" href="#mem">🧠 Memory</a><a data-tab="rev" href="#rev">★ Revision</a><a data-tab="exam" href="#exam">✎ Exam</a></nav>
   <a class="badge" id="offBadge" href="#offline" title="Offline status">Online</a>
 </header>
 <div class="scrim" id="scrim"></div>
@@ -339,11 +340,12 @@ figure.dgm figcaption{text-align:center;color:var(--muted);font-size:13px;margin
   <nav id="nav" aria-label="Chapters"></nav>
   <main id="main"></main>
 </div>
-<nav class="bottom" aria-label="Sections"><a data-tab="course" href="#home"><span>📖</span>Course</a><a data-tab="fail" href="#fail"><span>⚡</span>Failures</a><a data-tab="mem" href="#mem"><span>🧠</span>Memory</a><a data-tab="rev" href="#rev"><span>★</span>Revision</a><a data-tab="exam" href="#exam"><span>✎</span>Exam</a></nav>
+<nav class="bottom" aria-label="Sections"><a data-tab="course" href="#home"><span>📖</span>Course</a><a data-tab="fail" href="#fail"><span>⚡</span>Failures</a><a data-tab="fctm" href="#fctm"><span>✈</span>FCTM</a><a data-tab="mem" href="#mem"><span>🧠</span>Memory</a><a data-tab="rev" href="#rev"><span>★</span>Revision</a><a data-tab="exam" href="#exam"><span>✎</span>Exam</a></nav>
 <script src="files.js"></script>
 <script src="app.js"></script>
 <script src="diagrams.js"></script>
 <script src="diagrams2.js"></script>
+<script src="diagrams3.js"></script>
 <script src="data/failures.js"></script>
 <script src="data/memory.js"></script>
 <script src="data/ch01.js"></script>
@@ -369,6 +371,7 @@ figure.dgm figcaption{text-align:center;color:var(--muted);font-size:13px;margin
 <script src="data/ch21.js"></script>
 <script src="data/ch22.js"></script>
 <script src="data/fcom.js"></script>
+<script src="data/fctm.js"></script>
 <script>AT.start();</script>
 </body>
 </html>
